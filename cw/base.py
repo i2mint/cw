@@ -47,7 +47,6 @@ __all__ = [
     "Decode",
     "Egress",
     "DFLT_HELP",
-    "DocumentedHelp",
     "DFLT_ERROR_CODE",
 ]
 

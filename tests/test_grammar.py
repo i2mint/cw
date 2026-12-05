@@ -735,3 +735,29 @@ def test_help_from_docstring_is_opt_in_and_undocumented_params_keep_default_help
     text = _help_of(cw.DOCUMENTED, g)
     assert "the n. (default: 3)" in text
     assert "--m M 4" in text
+
+
+def test_args_parser_edge_cases():
+    from cw.docstring import documented_help, split_args_section
+
+    doc = (
+        "Summary.\n\nArgs:\n    a: first.\n    cb (tuple(int, int)): nested type.\n"
+        "    url: see\n        http://x/y\n    *rest: more.\n\nReturns:\n    z\n"
+    )
+    _, params = split_args_section(doc)
+    assert params == {
+        "a": "first.",
+        "cb": "nested type.",
+        "url": "see http://x/y",
+        "rest": "more.",
+    }
+    assert documented_help("n. Defaults to 3.", 3) == "n. Defaults to 3."
+    assert documented_help("xs", []) == "xs (not set)"
+
+    class Weird:
+        def __eq__(self, other):
+            raise TypeError("no comparing")
+
+    assert documented_help("w", Weird()) == "w (default: %(default)s)"
+    nested = "Example:\n    Args:\n        x: not ours.\n"
+    assert split_args_section(nested) == (nested, {})

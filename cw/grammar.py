@@ -939,9 +939,12 @@ def specs_for_function(
     for name, text in documented.items():
         spec = by_param.get(name)
         if spec is not None and "help" not in spec.extra:
-            spec.extra["help"] = documented_help(
-                text, spec.default, flag=isinstance(spec.default, bool)
+            is_switch = isinstance(spec.default, bool) or spec.extra.get("action") in (
+                "store_true",
+                "store_false",
+                "count",
             )
+            spec.extra["help"] = documented_help(text, spec.default, flag=is_switch)
     return [
         _finalise_spec(
             by_param[name],

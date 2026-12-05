@@ -96,6 +96,8 @@ recorded so nobody designs it twice.
    arrives it is `cw[docs]`, imported lazily inside a function: the one place i2 earns its
    way back in. **It is also what unblocks `MODERN.default_in_help=False`** (ADR-0004
    rule 4).
+
+   *Amended (i2mint/cw#67):* shipped as `Convention.help_from_docstring` and `cw.DOCUMENTED`, with a stdlib Google-style `Args:` parser (`cw/docstring.py`) instead of the lazy `i2` import: the issue asked for Google style only, `cw` stays dependency-free, and `i2.doc_mint.docstring_to_params` drops an entry whose type nests parentheses (`tuple(int, int)`). Numpy and reST styles remain out; if wanted, they are a second parser behind the same `split_args_section` seam, and `cw[docs]` is the place for it.
 2. **Lazy command loading.** `priv/__init__.py` is a careful PEP-562 lazy design that
    `__main__.py` defeats by `getattr`-ing 47 names. cw does not fix it: argparse must have
    *every* subparser registered to print `--help` and to let argcomplete complete. A pre-scan

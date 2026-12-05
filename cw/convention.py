@@ -123,7 +123,9 @@ class Convention:
     #: Take each parameter's help from the ``Args:`` section of the function's (Google-style)
     #: docstring, state its default once (``(default: X)``, or ``(not set)`` for ``None``
     #: and empty), and leave the ``Args:`` block out of the command description. A
-    #: parameter with no entry keeps the ``default_in_help`` look. :data:`DOCUMENTED` is
+    #: parameter with no entry keeps the ``default_in_help`` look. The default is stated once
+    #: only under :class:`cw.base.ArghHelpFormatter` (the default ``formatter_class``); an
+    #: ``argparse.ArgumentDefaultsHelpFormatter`` of your own appends its own suffix. :data:`DOCUMENTED` is
     #: :data:`MODERN` with this on and the inferred short flags off.
     help_from_docstring: bool = False
     #: Seam 1: ``(Parameter, hint) -> add_argument kwargs | callable | None``.

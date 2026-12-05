@@ -33,7 +33,12 @@ ARGS_HEADERS = ("Args", "Arguments", "Parameters")
 NOT_SET = "(not set)"
 
 _HEADER = re.compile(r"^(?P<indent>\s*)(?P<name>[A-Z][A-Za-z ]*):\s*$")
-_ENTRY = re.compile(r"^(?P<name>\*{0,2}\w+)\s*(\([^)]*\))?\s*:\s*(?P<text>.*)$")
+#: ``name (type): text``; the type may nest parentheses one level (``tuple(int, int)``).
+_ENTRY = re.compile(
+    r"^(?P<name>\*{0,2}\w+)\s*(\((?:[^()]|\([^()]*\))*\))?\s*:\s*(?P<text>(?!//).*)$"
+)
+#: An entry that already says what the default is ("Defaults to 3.") gets no suffix.
+_STATES_DEFAULT = re.compile(r"\bdefaults?\b\s*(to\b|is\b|:|=)", re.IGNORECASE)
 
 
 def _indent(line: str) -> int:
@@ -55,7 +60,7 @@ def split_args_section(doc: Optional[str]) -> Tuple[Optional[str], Dict[str, str
     lines = doc.splitlines()
     for start, line in enumerate(lines):
         match = _HEADER.match(line)
-        if match and match["name"] in ARGS_HEADERS:
+        if match and match["name"] in ARGS_HEADERS and not match["indent"]:
             break
     else:
         return doc, {}
@@ -105,10 +110,14 @@ def documented_help(text: str, default: Any = MISSING, *, flag: bool = False) ->
     '100%% sure (not set)'
     >>> documented_help('be loud', False, flag=True)
     'be loud'
+    >>> documented_help('how many. Defaults to 3.', 3)
+    'how many. Defaults to 3.'
     """
     text = text.replace("%", "%%")
-    if flag or default is MISSING:
+    if flag or default is MISSING or _STATES_DEFAULT.search(text):
         return DocumentedHelp(text)
-    if default is None or default == "" or default == ():
+    if default is None or (
+        isinstance(default, (str, tuple, list, dict, set, frozenset)) and not default
+    ):
         return DocumentedHelp(f"{text} {NOT_SET}")
     return DocumentedHelp(f"{text} (default: %(default)s)")
