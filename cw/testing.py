@@ -583,11 +583,14 @@ def capture(call) -> dict:
             sys.stderr = _stream_on_fd(2)
             try:
                 with warnings.catch_warnings():
-                    # argh says nothing about a raw string hint; the warning is cw's own
-                    # advice and must not turn up as a difference in a parity diff.
-                    warnings.filterwarnings(
-                        "ignore", message=r"cw: .*\(resolve_hints=False\)", category=UserWarning
-                    )
+                    # argh says nothing about a raw string hint; cw's advice about it
+                    # must not turn up as a difference in a parity diff.
+                    try:
+                        from cw.grammar import UnresolvedHintWarning
+                    except ImportError:  # standalone: no cw, nothing to silence
+                        pass
+                    else:
+                        warnings.filterwarnings("ignore", category=UnresolvedHintWarning)
                     returncode = call() or 0
             except SystemExit as exc:
                 returncode, trailer = _exit_status(exc)

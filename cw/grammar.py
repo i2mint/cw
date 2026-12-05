@@ -670,48 +670,80 @@ def _hints_of(func: Any, *, resolve: bool) -> Dict[str, Any]:
         return raw
 
 
-#: String annotations that need no coercion: argh passes text through as ``str`` anyway.
-_STR_ANNOTATIONS = frozenset(
-    {"str", "Optional[str]", "typing.Optional[str]", "str | None", "None | str"}
-)
+def _user_stacklevel() -> int:
+    """The ``stacklevel`` that points a warning at the first frame outside cw."""
+    import os
+    import sys
+
+    package = os.path.dirname(os.path.abspath(__file__))
+    level, frame = 1, sys._getframe(1)
+    while frame is not None:
+        if not os.path.abspath(frame.f_code.co_filename).startswith(package):
+            return level
+        level, frame = level + 1, frame.f_back
+    return level
 
 
 def _warn_on_unread_string_hints(
-    func: Any, signature: inspect.Signature, hints: Mapping[str, Any]
+    func: Any, specs: Sequence["ArgSpec"], convention: Any, /
 ) -> None:
-    """Warn when raw string hints silently drop the type of a parameter.
+    """Warn when raw string hints silently drop the type of a visible parameter.
 
     Under ``resolve_hints=False`` (argh's reading) a module with
     ``from __future__ import annotations`` has only string hints, which match nothing,
-    so a parameter like ``n: int = None`` reaches the function as text. A default that
-    is a real value (``n: int = 3``) still gives its type, so only parameters whose
-    default is ``None`` or absent are named.
+    so ``n: int = None`` reaches the function as text. Asked of the *finished* specs, so
+    a parameter hidden or typed by ``config`` is not named, and decided by the
+    convention's own ``decode`` on the resolved hint: only a parameter that resolving
+    would actually give a ``type`` or ``nargs`` is named (not ``str``, ``Any`` or a
+    ``bool`` flag, whose default already says what it is). ``CW_QUIET`` silences it.
 
     >>> import warnings
     >>> def f(*, n: "int" = None, name: "str" = None, k: "int" = 3): ...
-    >>> sig = inspect.signature(f)
     >>> with warnings.catch_warnings(record=True) as w:
     ...     warnings.simplefilter("always")
-    ...     _warn_on_unread_string_hints(f, sig, f.__annotations__)
+    ...     _ = specs_for_function(f, convention=_default_convention())
     >>> len(w), "n" in str(w[0].message), "name" in str(w[0].message)
     (1, True, False)
     """
-    lost = [
-        name
-        for name, hint in hints.items()
-        if isinstance(hint, str)
-        and hint.strip().strip("'\"") not in _STR_ANNOTATIONS
-        and name in signature.parameters
-        and signature.parameters[name].default in (None, inspect.Parameter.empty)
-    ]
+    import os
+
+    if os.environ.get("CW_QUIET"):
+        return
+    raw = getattr(func, "__annotations__", None) or {}
+    if not any(isinstance(hint, str) for hint in raw.values()):
+        return
+    try:
+        resolved = typing.get_type_hints(func)
+    except Exception:  # an unresolvable name: stay silent rather than guess
+        return
+    parameters = inspect.signature(func).parameters
+    lost = []
+    for spec in specs:
+        param = parameters.get(spec.param_name)
+        hint = resolved.get(spec.param_name)
+        if (
+            param is None
+            or not isinstance(raw.get(spec.param_name), str)
+            or hint in (None, bool, str)
+            or param.default not in (None, inspect.Parameter.empty)
+            or {"type", "nargs", "action"} & set(spec.extra)
+        ):
+            continue
+        try:
+            gives = _as_add_argument_kwargs(convention.decode(param, hint))
+        except Exception:
+            continue
+        if {"type", "nargs"} & set(gives):
+            lost.append(spec.param_name)
     if lost:
         warnings.warn(
-            f"cw: {getattr(func, '__name__', func)}: the annotation of parameter(s) "
-            f"{', '.join(lost)} is a string, which the convention does not resolve "
-            "(resolve_hints=False), so the value arrives as text. Use "
-            "dataclasses.replace(cw.ARGH, resolve_hints=True) or cw.MODERN to coerce it.",
+            f"cw: {getattr(func, '__name__', func)}: the annotation of {', '.join(lost)} "
+            "is a string (e.g. from __future__ import annotations), which this convention "
+            "does not resolve (resolve_hints=False), so the value keeps no type. Pass "
+            "resolve_hints=True on your convention (dataclasses.replace) or use "
+            "cw.MODERN; CW_QUIET=1 silences this.",
             UnresolvedHintWarning,
-            stacklevel=4,
+            stacklevel=_user_stacklevel(),
         )
 
 
@@ -778,8 +810,6 @@ def _infer_specs(
     signature = inspect.signature(func)
     collisions = _short_flag_collisions(signature)
     hints = _hints_of(func, resolve=convention.resolve_hints) if use_hints else {}
-    if use_hints and not convention.resolve_hints:
-        _warn_on_unread_string_hints(func, signature, hints)
     by_name = _names_by_default(convention.naming, signature)
     specs: List[ArgSpec] = []
 
@@ -987,7 +1017,7 @@ def specs_for_function(
             else:
                 raise _no_such_parameter(func, key, by_param)
 
-    return [
+    finished = [
         _finalise_spec(
             by_param[name],
             parser_adds_help=parser_adds_help,
@@ -996,6 +1026,9 @@ def specs_for_function(
         for name in order
         if not by_param[name].hidden
     ]
+    if use_hints and not convention.resolve_hints:
+        _warn_on_unread_string_hints(func, finished, convention)
+    return finished
 
 
 def _accepts_var_keyword(func: Any) -> bool:
