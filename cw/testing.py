@@ -590,7 +590,9 @@ def capture(call) -> dict:
                     except ImportError:  # standalone: no cw, nothing to silence
                         pass
                     else:
-                        warnings.filterwarnings("ignore", category=UnresolvedHintWarning)
+                        warnings.filterwarnings(
+                            "ignore", category=UnresolvedHintWarning
+                        )
                     returncode = call() or 0
             except SystemExit as exc:
                 returncode, trailer = _exit_status(exc)
