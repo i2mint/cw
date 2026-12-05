@@ -45,6 +45,7 @@ import enum
 import inspect
 import pathlib
 import typing
+import warnings
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from cw.base import HIDE, MISSING, DFLT_HELP, Codec
@@ -158,6 +159,15 @@ _BARE_SEQUENCES: tuple = (
     collections.abc.Set,
     collections.abc.MutableSet,
 )
+
+
+class UnresolvedHintWarning(UserWarning):
+    """A string annotation was read raw, so its parameter loses its type (``resolve_hints=False``).
+
+    Its own category so a repo that wants argh's blindness can silence exactly this::
+
+        warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)
+    """
 
 
 class GrammarError(ValueError):
@@ -660,6 +670,51 @@ def _hints_of(func: Any, *, resolve: bool) -> Dict[str, Any]:
         return raw
 
 
+#: String annotations that need no coercion: argh passes text through as ``str`` anyway.
+_STR_ANNOTATIONS = frozenset(
+    {"str", "Optional[str]", "typing.Optional[str]", "str | None", "None | str"}
+)
+
+
+def _warn_on_unread_string_hints(
+    func: Any, signature: inspect.Signature, hints: Mapping[str, Any]
+) -> None:
+    """Warn when raw string hints silently drop the type of a parameter.
+
+    Under ``resolve_hints=False`` (argh's reading) a module with
+    ``from __future__ import annotations`` has only string hints, which match nothing,
+    so a parameter like ``n: int = None`` reaches the function as text. A default that
+    is a real value (``n: int = 3``) still gives its type, so only parameters whose
+    default is ``None`` or absent are named.
+
+    >>> import warnings
+    >>> def f(*, n: "int" = None, name: "str" = None, k: "int" = 3): ...
+    >>> sig = inspect.signature(f)
+    >>> with warnings.catch_warnings(record=True) as w:
+    ...     warnings.simplefilter("always")
+    ...     _warn_on_unread_string_hints(f, sig, f.__annotations__)
+    >>> len(w), "n" in str(w[0].message), "name" in str(w[0].message)
+    (1, True, False)
+    """
+    lost = [
+        name
+        for name, hint in hints.items()
+        if isinstance(hint, str)
+        and hint.strip().strip("'\"") not in _STR_ANNOTATIONS
+        and name in signature.parameters
+        and signature.parameters[name].default in (None, inspect.Parameter.empty)
+    ]
+    if lost:
+        warnings.warn(
+            f"cw: {getattr(func, '__name__', func)}: the annotation of parameter(s) "
+            f"{', '.join(lost)} is a string, which the convention does not resolve "
+            "(resolve_hints=False), so the value arrives as text. Use "
+            "dataclasses.replace(cw.ARGH, resolve_hints=True) or cw.MODERN to coerce it.",
+            UnresolvedHintWarning,
+            stacklevel=4,
+        )
+
+
 def _names_by_default(naming: str, signature: inspect.Signature) -> bool:
     """Whether a positional-or-keyword parameter with a default is named (an option).
 
@@ -723,6 +778,8 @@ def _infer_specs(
     signature = inspect.signature(func)
     collisions = _short_flag_collisions(signature)
     hints = _hints_of(func, resolve=convention.resolve_hints) if use_hints else {}
+    if use_hints and not convention.resolve_hints:
+        _warn_on_unread_string_hints(func, signature, hints)
     by_name = _names_by_default(convention.naming, signature)
     specs: List[ArgSpec] = []
 

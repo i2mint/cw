@@ -563,6 +563,7 @@ def capture(call) -> dict:
     'ZeroDivisionError: integer division or modulo by zero\\n'
     """
     import tempfile  # local: only this function needs it, and D4 counts module imports
+    import warnings  # local, for the same reason
 
     saved_streams = (sys.stdout, sys.stderr)
     _flush(sys.stdout, sys.stderr)
@@ -581,7 +582,13 @@ def capture(call) -> dict:
             sys.stdout = _stream_on_fd(1)
             sys.stderr = _stream_on_fd(2)
             try:
-                returncode = call() or 0
+                with warnings.catch_warnings():
+                    # argh says nothing about a raw string hint; the warning is cw's own
+                    # advice and must not turn up as a difference in a parity diff.
+                    warnings.filterwarnings(
+                        "ignore", message=r"cw: .*\(resolve_hints=False\)", category=UserWarning
+                    )
+                    returncode = call() or 0
             except SystemExit as exc:
                 returncode, trailer = _exit_status(exc)
             except BaseException as exc:  # noqa: BLE001 - a crash IS the recorded fact

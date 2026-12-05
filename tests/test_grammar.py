@@ -679,3 +679,38 @@ def test_compat_add_commands_without_a_policy_is_legacy():
     compat.add_commands(parser, [greet])
     sub = parser._subparsers._group_actions[0].choices["greet"]
     assert sub.format_usage() == "usage: p greet [-h] -w WHO\n"
+
+
+_FUTURE_ANNOTATIONS_SRC = """
+from __future__ import annotations
+
+def f(*, n: int = None, label: str = None, k: int = 3):
+    return n
+"""
+
+
+def _future_annotations_func():
+    namespace: dict = {}
+    exec(compile(_FUTURE_ANNOTATIONS_SRC, "<future_mod>", "exec"), namespace)
+    return namespace["f"]
+
+
+def test_unresolved_string_hint_warns_and_names_the_fix():
+    import cw
+
+    f = _future_annotations_func()
+    with pytest.warns(UserWarning, match=r"f: .*\bn\b.*resolve_hints"):
+        cw.mk_parser([f], convention=cw.ARGH)
+
+
+def test_resolved_hints_do_not_warn_and_coerce():
+    import warnings
+
+    import cw
+
+    f = _future_annotations_func()
+    convention = dataclasses.replace(cw.ARGH, resolve_hints=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        parser = cw.mk_parser([f], convention=convention)
+    assert parser.parse_args(["f", "--n", "3"]).n == 3

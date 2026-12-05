@@ -83,6 +83,7 @@ from cw.egress import (
 )
 from cw.grammar import (
     GrammarError,
+    UnresolvedHintWarning,
     argh_decode,
     cli_name,
     command_name,
@@ -120,6 +121,7 @@ __all__ = [
     "commands_from",
     # -- grammar: a signature becomes command-line arguments ----------------------------
     "GrammarError",
+    "UnresolvedHintWarning",
     "IngressError",
     "argh_decode",
     "cli_name",
