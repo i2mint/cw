@@ -76,7 +76,9 @@ def split_args_section(doc: Optional[str]) -> Tuple[Optional[str], Dict[str, str
                 break
             if entry_indent is None:
                 entry_indent = _indent(line)
-            entry = _ENTRY.match(line.strip()) if _indent(line) <= entry_indent else None
+            entry = (
+                _ENTRY.match(line.strip()) if _indent(line) <= entry_indent else None
+            )
             if entry:
                 current = entry["name"].lstrip("*")
                 entries[current] = entry["text"].strip()
