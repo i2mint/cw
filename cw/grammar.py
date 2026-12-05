@@ -48,6 +48,7 @@ import typing
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from cw.base import HIDE, MISSING, DFLT_HELP, Codec
+from cw.docstring import documented_help, split_args_section
 
 __all__ = [
     "ArgSpec",
@@ -930,6 +931,17 @@ def specs_for_function(
             else:
                 raise _no_such_parameter(func, key, by_param)
 
+    documented = (
+        split_args_section(inspect.getdoc(func))[1]
+        if convention.help_from_docstring
+        else {}
+    )
+    for name, text in documented.items():
+        spec = by_param.get(name)
+        if spec is not None and "help" not in spec.extra:
+            spec.extra["help"] = documented_help(
+                text, spec.default, flag=isinstance(spec.default, bool)
+            )
     return [
         _finalise_spec(
             by_param[name],

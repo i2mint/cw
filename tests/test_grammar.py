@@ -679,3 +679,59 @@ def test_compat_add_commands_without_a_policy_is_legacy():
     compat.add_commands(parser, [greet])
     sub = parser._subparsers._group_actions[0].choices["greet"]
     assert sub.format_usage() == "usage: p greet [-h] -w WHO\n"
+
+
+# --- help_from_docstring ---------------------------------------------------------------
+
+
+def _documented_cmd(src: int, *, tag: str = None, loud: bool = False):
+    """Copy a thing.
+
+    Args:
+        src: where from (100% of it).
+        tag (str): a label,
+            continued here.
+        loud: be loud.
+
+    Returns:
+        nothing.
+    """
+
+
+def _help_of(convention, func=_documented_cmd):
+    import cw
+
+    parser = cw.mk_parser([func], convention=convention)
+    sub = next(
+        a for a in parser._actions if isinstance(a, __import__("argparse")._SubParsersAction)
+    ).choices
+    return " ".join(next(iter(sub.values())).format_help().split())
+
+
+def test_documented_help_uses_args_entries_once():
+    import cw
+
+    text = _help_of(cw.DOCUMENTED)
+    assert "a label, continued here. (not set)" in text
+    assert "where from (100% of it)." in text
+    assert "be loud." in text and "be loud. (default" not in text
+    assert text.count("(not set)") == 1
+    assert "Args:" not in text and "Returns:" in text
+    assert "-t" not in text.replace("--tag", "")  # no inferred short flags
+
+
+def test_help_from_docstring_is_opt_in_and_undocumented_params_keep_default_help():
+    import cw
+
+    assert "(not set)" not in _help_of(cw.MODERN)
+
+    def g(*, n: int = 3, m: int = 4):
+        """Doc.
+
+        Args:
+            n: the n.
+        """
+
+    text = _help_of(cw.DOCUMENTED, g)
+    assert "the n. (default: 3)" in text
+    assert "--m M 4" in text

@@ -71,6 +71,7 @@ from cw.convention import (
     BY_NAME_IF_HAS_DEFAULT,
     BY_NAME_IF_KWONLY,
     BY_NAME_LEGACY,
+    DOCUMENTED,
     MODERN,
     Convention,
 )
@@ -137,6 +138,7 @@ __all__ = [
     "BY_NAME_IF_HAS_DEFAULT",
     "BY_NAME_IF_KWONLY",
     "BY_NAME_LEGACY",
+    "DOCUMENTED",
     "MODERN",
     "Convention",
     # -- resolution: string specification -> callable -----------------------------------

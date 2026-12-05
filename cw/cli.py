@@ -48,6 +48,7 @@ from typing import Any, Callable, Optional, TextIO
 from cw.base import ArghHelpFormatter, CommandError
 from cw.commands import _named, commands_from, import_object, is_command
 from cw.convention import ARGH, Convention
+from cw.docstring import split_args_section
 from cw.egress import guard_no_coroutine
 from cw.grammar import GrammarError, specs_for_function
 from cw.ingress import mk_ingress
@@ -328,7 +329,10 @@ def set_default_command(
             # add_argument keyword. argh assigns it in the same place.
             action.completer = spec.completer
     if not parser.description:
-        parser.description = inspect.getdoc(func)
+        doc = inspect.getdoc(func)
+        if convention.help_from_docstring:
+            doc = split_args_section(doc)[0]
+        parser.description = doc
     codecs = {spec.param_name: spec.codec for spec in specs if spec.codec is not None}
     renames = {
         spec.argparse_dest: spec.param_name
@@ -397,8 +401,11 @@ def _add_command(
     formatter_class,
 ) -> None:
     """One subcommand. Its listing row is its raw ``__doc__``, which is argh's choice."""
+    listing = func.__doc__
+    if convention.help_from_docstring:
+        listing = split_args_section(listing)[0]
     command_parser = subparsers.add_parser(
-        name, help=func.__doc__, formatter_class=formatter_class
+        name, help=listing, formatter_class=formatter_class
     )
     set_default_command(
         command_parser, func, config=config, convention=convention, command=name
