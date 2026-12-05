@@ -45,6 +45,7 @@ import enum
 import inspect
 import pathlib
 import typing
+import warnings
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from cw.base import HIDE, MISSING, DFLT_HELP, Codec
@@ -159,6 +160,15 @@ _BARE_SEQUENCES: tuple = (
     collections.abc.Set,
     collections.abc.MutableSet,
 )
+
+
+class UnresolvedHintWarning(UserWarning):
+    """A string annotation was read raw, so its parameter loses its type (``resolve_hints=False``).
+
+    Its own category so a repo that wants argh's blindness can silence exactly this::
+
+        warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)
+    """
 
 
 class GrammarError(ValueError):
@@ -661,6 +671,92 @@ def _hints_of(func: Any, *, resolve: bool) -> Dict[str, Any]:
         return raw
 
 
+def _user_stacklevel() -> int:
+    """The ``stacklevel`` that points a warning at the first frame outside cw."""
+    import os
+    import sys
+
+    package = os.path.dirname(os.path.abspath(__file__))
+    level, frame = 1, sys._getframe(1)
+    while frame is not None:
+        if not os.path.abspath(frame.f_code.co_filename).startswith(package):
+            return level
+        level, frame = level + 1, frame.f_back
+    return level
+
+
+def _without_none(hint: Any) -> Any:
+    """``Optional[X]`` -> ``X`` (Python < 3.11 makes ``x: str = None`` an ``Optional``)."""
+    if typing.get_origin(hint) is typing.Union:
+        rest = [arg for arg in typing.get_args(hint) if arg is not type(None)]
+        if len(rest) == 1:
+            return rest[0]
+    return hint
+
+
+def _warn_on_unread_string_hints(
+    func: Any, specs: Sequence["ArgSpec"], convention: Any, /
+) -> None:
+    """Warn when raw string hints silently drop the type of a visible parameter.
+
+    Under ``resolve_hints=False`` (argh's reading) a module with
+    ``from __future__ import annotations`` has only string hints, which match nothing,
+    so ``n: int = None`` reaches the function as text. Asked of the *finished* specs, so
+    a parameter hidden or typed by ``config`` is not named, and decided by the
+    convention's own ``decode`` on the resolved hint: only a parameter that resolving
+    would actually give a ``type`` or ``nargs`` is named (not ``str``, ``Any`` or a
+    ``bool`` flag, whose default already says what it is). ``CW_QUIET`` silences it.
+
+    >>> import warnings
+    >>> def f(*, n: "int" = None, name: "str" = None, k: "int" = 3): ...
+    >>> with warnings.catch_warnings(record=True) as w:
+    ...     warnings.simplefilter("always")
+    ...     _ = specs_for_function(f, convention=_default_convention())
+    >>> len(w), "n" in str(w[0].message), "name" in str(w[0].message)
+    (1, True, False)
+    """
+    import os
+
+    if os.environ.get("CW_QUIET"):
+        return
+    raw = getattr(func, "__annotations__", None) or {}
+    if not any(isinstance(hint, str) for hint in raw.values()):
+        return
+    try:
+        resolved = typing.get_type_hints(func)
+    except Exception:  # an unresolvable name: stay silent rather than guess
+        return
+    parameters = inspect.signature(func).parameters
+    lost = []
+    for spec in specs:
+        param = parameters.get(spec.param_name)
+        hint = _without_none(resolved.get(spec.param_name))
+        if (
+            param is None
+            or not isinstance(raw.get(spec.param_name), str)
+            or hint in (None, bool, str)
+            or param.default not in (None, inspect.Parameter.empty)
+            or {"type", "nargs", "action"} & set(spec.extra)
+        ):
+            continue
+        try:
+            gives = _as_add_argument_kwargs(convention.decode(param, hint))
+        except Exception:
+            continue
+        if {"type", "nargs"} & set(gives):
+            lost.append(spec.param_name)
+    if lost:
+        warnings.warn(
+            f"cw: {getattr(func, '__name__', func)}: the annotation of {', '.join(lost)} "
+            "is a string (e.g. from __future__ import annotations), which this convention "
+            "does not resolve (resolve_hints=False), so the value keeps no type. Pass "
+            "resolve_hints=True on your convention (dataclasses.replace) or use "
+            "cw.MODERN; CW_QUIET=1 silences this.",
+            UnresolvedHintWarning,
+            stacklevel=_user_stacklevel(),
+        )
+
+
 def _names_by_default(naming: str, signature: inspect.Signature) -> bool:
     """Whether a positional-or-keyword parameter with a default is named (an option).
 
@@ -945,7 +1041,7 @@ def specs_for_function(
                 "count",
             )
             spec.extra["help"] = documented_help(text, spec.default, flag=is_switch)
-    return [
+    finished = [
         _finalise_spec(
             by_param[name],
             parser_adds_help=parser_adds_help,
@@ -954,6 +1050,9 @@ def specs_for_function(
         for name in order
         if not by_param[name].hidden
     ]
+    if use_hints and not convention.resolve_hints:
+        _warn_on_unread_string_hints(func, finished, convention)
+    return finished
 
 
 def _accepts_var_keyword(func: Any) -> bool:

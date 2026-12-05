@@ -126,7 +126,8 @@ class TestEveryFieldChangesSomething:
         def migrate(*, to_version: "int" = None):
             return to_version
 
-        assert cw.dispatch(migrate, ["--to-version", "4"], standalone=False) == "4"
+        with pytest.warns(cw.UnresolvedHintWarning):
+            assert cw.dispatch(migrate, ["--to-version", "4"], standalone=False) == "4"
         assert (
             cw.dispatch(
                 migrate, ["--to-version", "4"], convention=cw.MODERN, standalone=False

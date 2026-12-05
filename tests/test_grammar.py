@@ -681,6 +681,83 @@ def test_compat_add_commands_without_a_policy_is_legacy():
     assert sub.format_usage() == "usage: p greet [-h] -w WHO\n"
 
 
+_FUTURE_ANNOTATIONS_SRC = """
+from __future__ import annotations
+from typing import Any
+
+def f(number: int, *, n: int = None, label: str = None, k: int = 3, flag: bool = None,
+      anything: Any = None, secret: int = None, **extra: int):
+    return n
+"""
+
+
+def _future_annotations_func():
+    namespace: dict = {}
+    exec(compile(_FUTURE_ANNOTATIONS_SRC, "<future_mod>", "exec"), namespace)
+    return namespace["f"]
+
+
+def test_unresolved_string_hint_warns_naming_only_the_lost_parameters():
+    import cw
+
+    f = _future_annotations_func()
+    convention = dataclasses.replace(cw.ARGH, hints_when_declared=True)
+    with pytest.warns(cw.UnresolvedHintWarning) as record:
+        cw.mk_parser([f], convention=convention, config={"f": {"secret": cw.HIDE}})
+    (warning,) = record
+    message = str(warning.message)
+    assert "resolve_hints=True" in message and "f:" in message
+    assert "number, n" in message
+    for innocent in ("label", "k,", "flag", "anything", "secret", "extra"):
+        assert innocent not in message.split("annotation of")[1].split(" is a string")[0]
+    assert warning.filename == __file__  # points at the caller, not inside cw
+
+
+def test_resolved_hints_do_not_warn_and_coerce():
+    import warnings
+
+    import cw
+
+    f = _future_annotations_func()
+    convention = dataclasses.replace(cw.ARGH, resolve_hints=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        parser = cw.mk_parser([f], convention=convention)
+    assert parser.parse_args(["f", "1", "--n", "3"]).n == 3
+
+
+def test_argh_convention_leaves_the_value_as_text():
+    import warnings
+
+    import cw
+
+    f = _future_annotations_func()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        parser = cw.mk_parser([f], convention=cw.ARGH)
+    assert parser.parse_args(["f", "1", "--n", "3"]).n == "3"
+
+
+def test_cw_quiet_silences_the_warning(monkeypatch):
+    import warnings
+
+    import cw
+
+    monkeypatch.setenv("CW_QUIET", "1")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        cw.mk_parser([_future_annotations_func()], convention=cw.ARGH)
+
+
+def test_parity_capture_does_not_show_the_warning():
+    import cw
+    from cw.testing import capture
+
+    f = _future_annotations_func()
+    result = capture(lambda: cw.dispatch(f, ["1", "--n", "3"], convention=cw.ARGH))
+    assert "resolve_hints" not in result["stderr"]
+
+
 # --- help_from_docstring ---------------------------------------------------------------
 
 
