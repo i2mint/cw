@@ -684,6 +684,15 @@ def _user_stacklevel() -> int:
     return level
 
 
+def _without_none(hint: Any) -> Any:
+    """``Optional[X]`` -> ``X`` (Python < 3.11 makes ``x: str = None`` an ``Optional``)."""
+    if typing.get_origin(hint) is typing.Union:
+        rest = [arg for arg in typing.get_args(hint) if arg is not type(None)]
+        if len(rest) == 1:
+            return rest[0]
+    return hint
+
+
 def _warn_on_unread_string_hints(
     func: Any, specs: Sequence["ArgSpec"], convention: Any, /
 ) -> None:
@@ -720,7 +729,7 @@ def _warn_on_unread_string_hints(
     lost = []
     for spec in specs:
         param = parameters.get(spec.param_name)
-        hint = resolved.get(spec.param_name)
+        hint = _without_none(resolved.get(spec.param_name))
         if (
             param is None
             or not isinstance(raw.get(spec.param_name), str)
