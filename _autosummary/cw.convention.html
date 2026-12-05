@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d50bcae4"></script>
+    <script src="../_static/documentation_options.js?v=71734efd"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,12 +53,12 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="cw.egress" href="cw.egress.html" />
+    <link rel="next" title="cw.docstring" href="cw.docstring.html" />
     <link rel="prev" title="cw.compat" href="cw.compat.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.16" />
+  <meta name="docsearch:version" content="0.1.17" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -326,6 +326,7 @@
 <li class="toctree-l2"><a class="reference internal" href="cw.commands.html">cw.commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cw.compat.html">cw.compat</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">cw.convention</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cw.docstring.html">cw.docstring</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cw.egress.html">cw.egress</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cw.grammar.html">cw.grammar</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cw.ingress.html">cw.ingress</a></li>
@@ -482,7 +483,7 @@ whatever you give it straight through, to the top parser and to every subparser.
 </div>
 <dl class="py data">
 <dt class="sig sig-object py" id="cw.convention.ARGH">
-<span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">ARGH</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Convention(naming='by_name_if_has_default',</span> <span class="pre">short_flags=True,</span> <span class="pre">hyphenate_commands=True,</span> <span class="pre">hyphenate_groups=False,</span> <span class="pre">default_in_help=True,</span> <span class="pre">hints_when_declared=False,</span> <span class="pre">resolve_hints=False,</span> <span class="pre">decode=&lt;function</span> <span class="pre">argh_decode&gt;,</span> <span class="pre">egress=&lt;function</span> <span class="pre">argh_egress&gt;)</span></span><a class="headerlink" href="#cw.convention.ARGH" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">ARGH</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Convention(naming='by_name_if_has_default',</span> <span class="pre">short_flags=True,</span> <span class="pre">hyphenate_commands=True,</span> <span class="pre">hyphenate_groups=False,</span> <span class="pre">default_in_help=True,</span> <span class="pre">hints_when_declared=False,</span> <span class="pre">resolve_hints=False,</span> <span class="pre">help_from_docstring=False,</span> <span class="pre">decode=&lt;function</span> <span class="pre">argh_decode&gt;,</span> <span class="pre">egress=&lt;function</span> <span class="pre">argh_egress&gt;)</span></span><a class="headerlink" href="#cw.convention.ARGH" title="Link to this definition">#</a></dt>
 <dd><p>argh 0.31.3’s grammar, footguns included.
 Specifically argh’s <em>explicit</em> <code class="docutils literal notranslate"><span class="pre">BY_NAME_IF_HAS_DEFAULT</span></code> (<code class="docutils literal notranslate"><span class="pre">argh.dispatch_commands</span></code>),
 not its no-policy legacy mode (<code class="docutils literal notranslate"><span class="pre">ArghParser().add_commands</span></code>), which is
@@ -496,7 +497,7 @@ not its no-policy legacy mode (<code class="docutils literal notranslate"><span 
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cw.convention.ARGH_LEGACY">
-<span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">ARGH_LEGACY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Convention(naming='by_name_legacy',</span> <span class="pre">short_flags=True,</span> <span class="pre">hyphenate_commands=True,</span> <span class="pre">hyphenate_groups=False,</span> <span class="pre">default_in_help=True,</span> <span class="pre">hints_when_declared=False,</span> <span class="pre">resolve_hints=False,</span> <span class="pre">decode=&lt;function</span> <span class="pre">argh_decode&gt;,</span> <span class="pre">egress=&lt;function</span> <span class="pre">argh_egress&gt;)</span></span><a class="headerlink" href="#cw.convention.ARGH_LEGACY" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">ARGH_LEGACY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Convention(naming='by_name_legacy',</span> <span class="pre">short_flags=True,</span> <span class="pre">hyphenate_commands=True,</span> <span class="pre">hyphenate_groups=False,</span> <span class="pre">default_in_help=True,</span> <span class="pre">hints_when_declared=False,</span> <span class="pre">resolve_hints=False,</span> <span class="pre">help_from_docstring=False,</span> <span class="pre">decode=&lt;function</span> <span class="pre">argh_decode&gt;,</span> <span class="pre">egress=&lt;function</span> <span class="pre">argh_egress&gt;)</span></span><a class="headerlink" href="#cw.convention.ARGH_LEGACY" title="Link to this definition">#</a></dt>
 <dd><p>argh’s <em>no-policy</em> mode, i.e. what <code class="docutils literal notranslate"><span class="pre">ArghParser().add_commands(funcs)</span></code> builds:
 <a class="reference internal" href="#cw.convention.ARGH" title="cw.convention.ARGH"><code class="xref py py-data docutils literal notranslate"><span class="pre">ARGH</span></code></a> except that <code class="docutils literal notranslate"><span class="pre">naming</span></code> is <code class="docutils literal notranslate"><span class="pre">BY_NAME_LEGACY</span></code>. <a class="reference internal" href="cw.compat.html#module-cw.compat" title="cw.compat"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cw.compat</span></code></a> uses it
 when an <code class="docutils literal notranslate"><span class="pre">add_commands</span></code> / <code class="docutils literal notranslate"><span class="pre">set_default_command</span></code> call names no policy.</p>
@@ -504,7 +505,7 @@ when an <code class="docutils literal notranslate"><span class="pre">add_command
 
 <dl class="py class">
 <dt class="sig sig-object py" id="cw.convention.Convention">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">Convention</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">naming</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'by_name_if_has_default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_flags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyphenate_commands</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyphenate_groups</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_in_help</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hints_when_declared</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolve_hints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">argh_decode&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">egress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">argh_egress&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cw/convention.html#Convention"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cw.convention.Convention" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">Convention</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">naming</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'by_name_if_has_default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_flags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyphenate_commands</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyphenate_groups</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_in_help</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hints_when_declared</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolve_hints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">help_from_docstring</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">argh_decode&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">egress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">argh_egress&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cw/convention.html#Convention"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cw.convention.Convention" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>The grammar switches, as one hashable value.</p>
 <p>Every field is read somewhere in <code class="docutils literal notranslate"><span class="pre">cw.grammar</span></code> or <code class="docutils literal notranslate"><span class="pre">cw.commands</span></code>; a field that
@@ -543,6 +544,18 @@ changed nothing would be exactly the speculative generality this design refuses.
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cw.convention.Convention.help_from_docstring">
+<span class="sig-name descname"><span class="pre">help_from_docstring</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cw.convention.Convention.help_from_docstring" title="Link to this definition">#</a></dt>
+<dd><p>Take each parameter’s help from the <code class="docutils literal notranslate"><span class="pre">Args:</span></code> section of the function’s (Google-style)
+docstring, state its default once (<code class="docutils literal notranslate"><span class="pre">(default:</span> <span class="pre">X)</span></code>, or <code class="docutils literal notranslate"><span class="pre">(not</span> <span class="pre">set)</span></code> for <code class="docutils literal notranslate"><span class="pre">None</span></code>
+and empty), and leave the <code class="docutils literal notranslate"><span class="pre">Args:</span></code> block out of the command description. A
+parameter with no entry keeps the <code class="docutils literal notranslate"><span class="pre">default_in_help</span></code> look. The default is stated once
+only under <a class="reference internal" href="cw.base.html#cw.base.ArghHelpFormatter" title="cw.base.ArghHelpFormatter"><code class="xref py py-class docutils literal notranslate"><span class="pre">cw.base.ArghHelpFormatter</span></code></a> (the default <code class="docutils literal notranslate"><span class="pre">formatter_class</span></code>); an
+<code class="docutils literal notranslate"><span class="pre">argparse.ArgumentDefaultsHelpFormatter</span></code> of your own appends its own suffix. <code class="xref py py-data docutils literal notranslate"><span class="pre">DOCUMENTED</span></code> is
+<a class="reference internal" href="#cw.convention.MODERN" title="cw.convention.MODERN"><code class="xref py py-data docutils literal notranslate"><span class="pre">MODERN</span></code></a> with this on and the inferred short flags off.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -598,14 +611,14 @@ share one, and always lost to <code class="docutils literal notranslate"><span c
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cw.convention.MODERN">
-<span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">MODERN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Convention(naming='by_name_if_kwonly',</span> <span class="pre">short_flags=True,</span> <span class="pre">hyphenate_commands=True,</span> <span class="pre">hyphenate_groups=True,</span> <span class="pre">default_in_help=True,</span> <span class="pre">hints_when_declared=True,</span> <span class="pre">resolve_hints=True,</span> <span class="pre">decode=&lt;function</span> <span class="pre">modern_decode&gt;,</span> <span class="pre">egress=&lt;function</span> <span class="pre">iterable_egress&gt;)</span></span><a class="headerlink" href="#cw.convention.MODERN" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cw.convention.</span></span><span class="sig-name descname"><span class="pre">MODERN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Convention(naming='by_name_if_kwonly',</span> <span class="pre">short_flags=True,</span> <span class="pre">hyphenate_commands=True,</span> <span class="pre">hyphenate_groups=True,</span> <span class="pre">default_in_help=True,</span> <span class="pre">hints_when_declared=True,</span> <span class="pre">resolve_hints=True,</span> <span class="pre">help_from_docstring=False,</span> <span class="pre">decode=&lt;function</span> <span class="pre">modern_decode&gt;,</span> <span class="pre">egress=&lt;function</span> <span class="pre">iterable_egress&gt;)</span></span><a class="headerlink" href="#cw.convention.MODERN" title="Link to this definition">#</a></dt>
 <dd><p>The same machinery with the improvements switched on. <code class="docutils literal notranslate"><span class="pre">naming</span></code> follows parameter
 kind rather than the presence of a default, annotations are actually resolved and
 still consulted when a parameter is overridden, groups are hyphenated like commands,
 <code class="docutils literal notranslate"><span class="pre">decode</span></code> additionally understands <code class="docutils literal notranslate"><span class="pre">Optional[X]</span></code>, <code class="docutils literal notranslate"><span class="pre">Enum</span></code> and <code class="docutils literal notranslate"><span class="pre">pathlib</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">egress</span></code> iterates anything iterable rather than argh’s three-type whitelist.</p>
 <p><code class="docutils literal notranslate"><span class="pre">default_in_help</span></code> stays <code class="docutils literal notranslate"><span class="pre">True</span></code> here (ADR-0004 rule 4): docstring-derived per-parameter
-help is not in v1, so turning the default off would leave an undocumented flag with an
+help is opt-in (<code class="docutils literal notranslate"><span class="pre">help_from_docstring</span></code>, see <code class="xref py py-data docutils literal notranslate"><span class="pre">DOCUMENTED</span></code>), so turning the default off would leave an undocumented flag with an
 empty help column – strictly worse than argh, in the value the fleet is told to adopt.</p>
 </dd></dl>
 
@@ -631,11 +644,11 @@ empty help column – strictly worse than argh, in the value the fleet is told t
       </div>
     </a>
     <a class="right-next"
-       href="cw.egress.html"
+       href="cw.docstring.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">cw.egress</p>
+        <p class="prev-next-title">cw.docstring</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -664,6 +677,7 @@ empty help column – strictly worse than argh, in the value the fleet is told t
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.decode"><code class="docutils literal notranslate"><span class="pre">Convention.decode()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.default_in_help"><code class="docutils literal notranslate"><span class="pre">Convention.default_in_help</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.egress"><code class="docutils literal notranslate"><span class="pre">Convention.egress()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.help_from_docstring"><code class="docutils literal notranslate"><span class="pre">Convention.help_from_docstring</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.hints_when_declared"><code class="docutils literal notranslate"><span class="pre">Convention.hints_when_declared</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.hyphenate_commands"><code class="docutils literal notranslate"><span class="pre">Convention.hyphenate_commands</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.convention.Convention.hyphenate_groups"><code class="docutils literal notranslate"><span class="pre">Convention.hyphenate_groups</span></code></a></li>

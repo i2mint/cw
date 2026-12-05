@@ -2,18 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-12-05 23:12 UTC** from commit <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283c</code></a> on branch <code>master</code>, for **cw 0.1.16** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:14 UTC** from commit <a href="https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5"><code>f0ea324</code></a> on branch <code>master</code>, for **cw 0.1.17** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install cw` gives newer code than these docs describe.
+- The documented version (0.1.17) is behind the latest release on PyPI (0.1.18): `pip install cw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code></a> |
+| Commit              | <a href="https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5"><code>f0ea324659a4afbcaac1462a37eb4782d10d42d5</code></a> |
 | Branch              | <code>master</code>                                                                                                                              |
 | Tags at this commit | none                                                                                                                                             |
 | Working tree        | clean                                                                                                                                            |
@@ -24,9 +24,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/cw</code>                                                                     |
-| Run          | <a href="https://github.com/i2mint/cw/actions/runs/47580993882">47580993882</a>            |
+| Run          | <a href="https://github.com/i2mint/cw/actions/runs/47581237722">47581237722</a>            |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code> (in the history of the built commit) |
+| Event commit | <code>f0ea324659a4afbcaac1462a37eb4782d10d42d5</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -51,13 +51,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cw/0.1.17/">0.1.17</a>, newer than the documented version (0.1.16).
+Latest release: <a href="https://pypi.org/project/cw/0.1.18/">0.1.18</a>, newer than the documented version (0.1.17).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout 6d5283cfa9202ae02d7c0187c662d7a0da1cca58
+git checkout f0ea324659a4afbcaac1462a37eb4782d10d42d5
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

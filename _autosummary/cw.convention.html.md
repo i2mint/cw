@@ -83,7 +83,7 @@ whatever you give it straight through, to the top parser and to every subparser.
 | [`Convention`](#cw.convention.Convention)([naming, short_flags, ...])   | The grammar switches, as one hashable value.   |
 |-------------------------------------------------------------------------------------------|------------------------------------------------|
 
-### cw.convention.ARGH *= Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)*
+### cw.convention.ARGH *= Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)*
 
 argh 0.31.3’s grammar, footguns included.
 Specifically argh’s *explicit* `BY_NAME_IF_HAS_DEFAULT` (`argh.dispatch_commands`),
@@ -93,13 +93,13 @@ not its no-policy legacy mode (`ArghParser().add_commands`), which is
 * **Type:**
   cw’s default in every entry point
 
-### cw.convention.ARGH_LEGACY *= Convention(naming='by_name_legacy', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)*
+### cw.convention.ARGH_LEGACY *= Convention(naming='by_name_legacy', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)*
 
 argh’s *no-policy* mode, i.e. what `ArghParser().add_commands(funcs)` builds:
 [`ARGH`](#cw.convention.ARGH) except that `naming` is `BY_NAME_LEGACY`. [`cw.compat`](cw.compat.html.md#module-cw.compat) uses it
 when an `add_commands` / `set_default_command` call names no policy.
 
-### *class* cw.convention.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)
+### *class* cw.convention.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -132,6 +132,16 @@ Seam 2: `(result, *, out, err) -> exit code`.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+#### help_from_docstring *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
+
+Take each parameter’s help from the `Args:` section of the function’s (Google-style)
+docstring, state its default once (`(default: X)`, or `(not set)` for `None`
+and empty), and leave the `Args:` block out of the command description. A
+parameter with no entry keeps the `default_in_help` look. The default is stated once
+only under [`cw.base.ArghHelpFormatter`](cw.base.html.md#cw.base.ArghHelpFormatter) (the default `formatter_class`); an
+`argparse.ArgumentDefaultsHelpFormatter` of your own appends its own suffix. `DOCUMENTED` is
+[`MODERN`](#cw.convention.MODERN) with this on and the inferred short flags off.
 
 #### hints_when_declared *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
 
@@ -168,7 +178,7 @@ which every annotation is a string and therefore infers nothing.
 Infer `-x` from a parameter’s first character – suppressed when two parameters
 share one, and always lost to `--help` for `h`.
 
-### cw.convention.MODERN *= Convention(naming='by_name_if_kwonly', short_flags=True, hyphenate_commands=True, hyphenate_groups=True, default_in_help=True, hints_when_declared=True, resolve_hints=True, decode=<function modern_decode>, egress=<function iterable_egress>)*
+### cw.convention.MODERN *= Convention(naming='by_name_if_kwonly', short_flags=True, hyphenate_commands=True, hyphenate_groups=True, default_in_help=True, hints_when_declared=True, resolve_hints=True, help_from_docstring=False, decode=<function modern_decode>, egress=<function iterable_egress>)*
 
 The same machinery with the improvements switched on. `naming` follows parameter
 kind rather than the presence of a default, annotations are actually resolved and
@@ -177,5 +187,5 @@ still consulted when a parameter is overridden, groups are hyphenated like comma
 `egress` iterates anything iterable rather than argh’s three-type whitelist.
 
 `default_in_help` stays `True` here (ADR-0004 rule 4): docstring-derived per-parameter
-help is not in v1, so turning the default off would leave an undocumented flag with an
+help is opt-in (`help_from_docstring`, see `DOCUMENTED`), so turning the default off would leave an undocumented flag with an
 empty help column – strictly worse than argh, in the value the fleet is told to adopt.

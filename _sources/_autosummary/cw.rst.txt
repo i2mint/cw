@@ -62,6 +62,7 @@
    commands
    compat
    convention
+   docstring
    egress
    grammar
    ingress

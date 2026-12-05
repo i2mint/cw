@@ -1,4 +1,4 @@
-> built 2026-12-05 23:12 UTC from 6d5283c (master) · cw 0.1.16. Details: build_info.json
+> built 2026-12-05 23:14 UTC from f0ea324 (master) · cw 0.1.17. Details: build_info.json
 
 # index.html.md
 
@@ -210,6 +210,8 @@ import functools, cw
 
 dispatch = functools.partial(cw.dispatch, convention=cw.MODERN, prog="mytool")
 ```
+
+**Help from the docstring.** `convention=cw.DOCUMENTED` is `MODERN` plus `help_from_docstring`: each parameter’s help column is its entry in a Google-style `Args:` section (`name (type): text`, continuation lines allowed), the default is stated once (`(default: 3)`, or `(not set)` for `None` and empty), the `Args:` block is left out of the command description, and no short flags are inferred from first letters. A parameter without an entry keeps the `MODERN` look; a `config` help string still wins. Works with the default help formatter.
 
 **One `ARGH` behaviour worth knowing before it surprises you:** under `cw.ARGH`, *any* `config` entry (or `@compat.arg`) on a function switches type-annotation inference off for **the whole function** — so adding a `help` string to one parameter can change another parameter’s coercion from `int` to `str`. That is argh’s rule (`can_use_hints = not declared_args`), reproduced deliberately; see [ADR-0003](https://github.com/i2mint/cw/blob/master/docs/adr/0003-the-merge-ladder.md). `convention=cw.MODERN` is the way out.
 
@@ -1110,7 +1112,7 @@ The one `set_defaults` key cw reserves on the parsers it builds. Everything a bu
 parser needs to tell [`run()`](_autosummary/cw.cli.html.md#cw.cli.run) – which function this subcommand is, how to call it,
 and under which convention – travels in it.
 
-### cw.cli.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
+### cw.cli.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
 
 Add `obj`’s commands to an existing parser, optionally under one group.
 
@@ -1165,7 +1167,7 @@ nowhere – see `_add_group()`, which is where that is implemented and explained
 * **Return type:**
   [`ArgumentParser`](https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser)
 
-### cw.cli.dispatch(obj, argv=None, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, egress=None, out=None, err=None, standalone=True, completion=True, \*\*parser_kwargs)
+### cw.cli.dispatch(obj, argv=None, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, egress=None, out=None, err=None, standalone=True, completion=True, \*\*parser_kwargs)
 
 The front door: `dispatch == run o mk_parser`.
 
@@ -1234,7 +1236,7 @@ scripts. There is a test that greps for it.
 True
 ```
 
-### cw.cli.mk_parser(obj, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, \*\*parser_kwargs)
+### cw.cli.mk_parser(obj, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, \*\*parser_kwargs)
 
 Build the parser `obj` describes. No parsing, no I/O, no side effects.
 
@@ -1327,7 +1329,7 @@ traceback, because a bug deserves one:
 'CommandError: no such pipeline\n'
 ```
 
-### cw.cli.set_default_command(parser, func, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), command=None)
+### cw.cli.set_default_command(parser, func, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), command=None)
 
 Bind one function to `parser`: add its arguments, and stash how to call it.
 
@@ -1923,7 +1925,7 @@ whatever you give it straight through, to the top parser and to every subparser.
 | [`Convention`](_autosummary/cw.convention.html.md#cw.convention.Convention)([naming, short_flags, ...])   | The grammar switches, as one hashable value.   |
 |-------------------------------------------------------------------------------------------|------------------------------------------------|
 
-### cw.convention.ARGH *= Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)*
+### cw.convention.ARGH *= Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)*
 
 argh 0.31.3’s grammar, footguns included.
 Specifically argh’s *explicit* `BY_NAME_IF_HAS_DEFAULT` (`argh.dispatch_commands`),
@@ -1933,13 +1935,13 @@ not its no-policy legacy mode (`ArghParser().add_commands`), which is
 * **Type:**
   cw’s default in every entry point
 
-### cw.convention.ARGH_LEGACY *= Convention(naming='by_name_legacy', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)*
+### cw.convention.ARGH_LEGACY *= Convention(naming='by_name_legacy', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)*
 
 argh’s *no-policy* mode, i.e. what `ArghParser().add_commands(funcs)` builds:
 [`ARGH`](_autosummary/cw.convention.html.md#cw.convention.ARGH) except that `naming` is `BY_NAME_LEGACY`. [`cw.compat`](_autosummary/cw.compat.html.md#module-cw.compat) uses it
 when an `add_commands` / `set_default_command` call names no policy.
 
-### *class* cw.convention.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)
+### *class* cw.convention.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1972,6 +1974,16 @@ Seam 2: `(result, *, out, err) -> exit code`.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+#### help_from_docstring *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
+
+Take each parameter’s help from the `Args:` section of the function’s (Google-style)
+docstring, state its default once (`(default: X)`, or `(not set)` for `None`
+and empty), and leave the `Args:` block out of the command description. A
+parameter with no entry keeps the `default_in_help` look. The default is stated once
+only under [`cw.base.ArghHelpFormatter`](_autosummary/cw.base.html.md#cw.base.ArghHelpFormatter) (the default `formatter_class`); an
+`argparse.ArgumentDefaultsHelpFormatter` of your own appends its own suffix. `DOCUMENTED` is
+[`MODERN`](_autosummary/cw.convention.html.md#cw.convention.MODERN) with this on and the inferred short flags off.
 
 #### hints_when_declared *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
 
@@ -2008,7 +2020,7 @@ which every annotation is a string and therefore infers nothing.
 Infer `-x` from a parameter’s first character – suppressed when two parameters
 share one, and always lost to `--help` for `h`.
 
-### cw.convention.MODERN *= Convention(naming='by_name_if_kwonly', short_flags=True, hyphenate_commands=True, hyphenate_groups=True, default_in_help=True, hints_when_declared=True, resolve_hints=True, decode=<function modern_decode>, egress=<function iterable_egress>)*
+### cw.convention.MODERN *= Convention(naming='by_name_if_kwonly', short_flags=True, hyphenate_commands=True, hyphenate_groups=True, default_in_help=True, hints_when_declared=True, resolve_hints=True, help_from_docstring=False, decode=<function modern_decode>, egress=<function iterable_egress>)*
 
 The same machinery with the improvements switched on. `naming` follows parameter
 kind rather than the presence of a default, annotations are actually resolved and
@@ -2017,8 +2029,98 @@ still consulted when a parameter is overridden, groups are hyphenated like comma
 `egress` iterates anything iterable rather than argh’s three-type whitelist.
 
 `default_in_help` stays `True` here (ADR-0004 rule 4): docstring-derived per-parameter
-help is not in v1, so turning the default off would leave an undocumented flag with an
+help is opt-in (`help_from_docstring`, see `DOCUMENTED`), so turning the default off would leave an undocumented flag with an
 empty help column – strictly worse than argh, in the value the fleet is told to adopt.
+
+
+# _autosummary/cw.docstring.html.md
+
+# cw.docstring
+
+Per-parameter help from a Google-style `Args:` docstring section.
+
+[`split_args_section()`](_autosummary/cw.docstring.html.md#cw.docstring.split_args_section) cuts a docstring into the description (without the `Args:`
+block) and `{parameter: text}`; [`documented_help()`](_autosummary/cw.docstring.html.md#cw.docstring.documented_help) turns one entry into the help
+string cw puts in the help column when `Convention.help_from_docstring` is on.
+
+```pycon
+>>> doc = '''Copy a thing.
+...
+... Args:
+...     src (str): where from, over
+...         two lines.
+...     dest: where to.
+...
+... Returns:
+...     nothing.
+... '''
+>>> description, params = split_args_section(doc)
+>>> description
+'Copy a thing.\n\nReturns:\n    nothing.'
+>>> params
+{'src': 'where from, over two lines.', 'dest': 'where to.'}
+```
+
+### Module Attributes
+
+| [`ARGS_HEADERS`](_autosummary/cw.docstring.html.md#cw.docstring.ARGS_HEADERS)   | Section headers that open a parameter list.                                 |
+|-----------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`NOT_SET`](_autosummary/cw.docstring.html.md#cw.docstring.NOT_SET)        | What the help column says for a parameter whose default is `None` or empty. |
+
+### Functions
+
+| [`documented_help`](_autosummary/cw.docstring.html.md#cw.docstring.documented_help)(text[, default, flag])   | The help-column string for one documented parameter.            |
+|-------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| [`split_args_section`](_autosummary/cw.docstring.html.md#cw.docstring.split_args_section)(doc)                  | `(description without the Args block, {parameter: help text})`. |
+
+### cw.docstring.ARGS_HEADERS *= ('Args', 'Arguments', 'Parameters')*
+
+Section headers that open a parameter list.
+
+### cw.docstring.NOT_SET *= '(not set)'*
+
+What the help column says for a parameter whose default is `None` or empty.
+
+### cw.docstring.documented_help(text, default=cw.MISSING, , flag=False)
+
+The help-column string for one documented parameter.
+
+The default is stated once, here: `(default: X)` for a real default and
+`(not set)` for `None` or an empty one, so the formatter’s own
+`(default: ...)` suffix is not added a second time (`DocumentedHelp`).
+A switch (`flag`) states no default at all.
+
+```pycon
+>>> documented_help('how many', 3)
+'how many (default: %(default)s)'
+>>> documented_help('which one', None)
+'which one (not set)'
+>>> documented_help('100% sure', '')
+'100%% sure (not set)'
+>>> documented_help('be loud', False, flag=True)
+'be loud'
+>>> documented_help('how many. Defaults to 3.', 3)
+'how many. Defaults to 3.'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### cw.docstring.split_args_section(doc)
+
+`(description without the Args block, {parameter: help text})`.
+
+A docstring with no `Args:` section comes back unchanged with no entries.
+
+```pycon
+>>> split_args_section('Just a summary.')
+('Just a summary.', {})
+>>> split_args_section(None)
+(None, {})
+```
+
+* **Return type:**
+  [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
 
 # _autosummary/cw.egress.html.md
@@ -3003,7 +3105,7 @@ Bases: [`TypeError`](https://docs.python.org/3/builtins/exceptions.html#TypeErro
 
 `obj` does not describe a command tree, and guessing would ship a wrong CLI.
 
-### *class* cw.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)
+### *class* cw.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -3036,6 +3138,16 @@ Seam 2: `(result, *, out, err) -> exit code`.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+#### help_from_docstring *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
+
+Take each parameter’s help from the `Args:` section of the function’s (Google-style)
+docstring, state its default once (`(default: X)`, or `(not set)` for `None`
+and empty), and leave the `Args:` block out of the command description. A
+parameter with no entry keeps the `default_in_help` look. The default is stated once
+only under [`cw.base.ArghHelpFormatter`](_autosummary/cw.base.html.md#cw.base.ArghHelpFormatter) (the default `formatter_class`); an
+`argparse.ArgumentDefaultsHelpFormatter` of your own appends its own suffix. `DOCUMENTED` is
+`MODERN` with this on and the inferred short flags off.
 
 #### hints_when_declared *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
 
@@ -3103,7 +3215,7 @@ Its own category so a repo that wants argh’s blindness can silence exactly thi
 warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)
 ```
 
-### cw.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
+### cw.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
 
 Add `obj`’s commands to an existing parser, optionally under one group.
 
@@ -3361,7 +3473,7 @@ True
 Unlike the streams, the *questions* are not a seam: this is a y/n prompt, and anything
 richer is the caller’s own code.
 
-### cw.dispatch(obj, argv=None, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, egress=None, out=None, err=None, standalone=True, completion=True, \*\*parser_kwargs)
+### cw.dispatch(obj, argv=None, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, egress=None, out=None, err=None, standalone=True, completion=True, \*\*parser_kwargs)
 
 The front door: `dispatch == run o mk_parser`.
 
@@ -3498,7 +3610,7 @@ not know is rendered with `str` rather than raising – which is what
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.mk_parser(obj, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, \*\*parser_kwargs)
+### cw.mk_parser(obj, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, \*\*parser_kwargs)
 
 Build the parser `obj` describes. No parsing, no I/O, no side effects.
 
@@ -3902,7 +4014,7 @@ traceback, because a bug deserves one:
 'CommandError: no such pipeline\n'
 ```
 
-### cw.set_default_command(parser, func, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), command=None)
+### cw.set_default_command(parser, func, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), command=None)
 
 Bind one function to `parser`: add its arguments, and stash how to call it.
 
@@ -3977,6 +4089,7 @@ second one has been computed:
 | [`commands`](_autosummary/cw.commands.html.md#module-cw.commands)     | Turning an object into the `{name: callable}` tree a parser is built from.            |
 | [`compat`](_autosummary/cw.compat.html.md#module-cw.compat)         | Transitional argh shim: a one-line import change retires a repo.                      |
 | [`convention`](_autosummary/cw.convention.html.md#module-cw.convention) | What cw's defaults ARE, as one frozen value per context.                              |
+| [`docstring`](_autosummary/cw.docstring.html.md#module-cw.docstring)   | Per-parameter help from a Google-style `Args:` docstring section.                     |
 | [`egress`](_autosummary/cw.egress.html.md#module-cw.egress)         | Result to stdout: how a function's return value becomes lines and an exit code.       |
 | [`grammar`](_autosummary/cw.grammar.html.md#module-cw.grammar)       | How a Python signature becomes command-line arguments.                                |
 | [`ingress`](_autosummary/cw.ingress.html.md#module-cw.ingress)       | Namespace to call: the lines that honour `/`, `*args`, `*` and `**kwargs`.            |
@@ -5023,18 +5136,18 @@ and `re.sub` would read the remaining `\p` as a bad escape.
 
 # About this build
 
-This documentation was built on **2026-12-05 23:12 UTC** from commit <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283c</code></a> on branch <code>master</code>, for **cw 0.1.16** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:14 UTC** from commit <a href="https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5"><code>f0ea324</code></a> on branch <code>master</code>, for **cw 0.1.17** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install cw` gives newer code than these docs describe.
+- The documented version (0.1.17) is behind the latest release on PyPI (0.1.18): `pip install cw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code></a> |
+| Commit              | <a href="https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5"><code>f0ea324659a4afbcaac1462a37eb4782d10d42d5</code></a> |
 | Branch              | <code>master</code>                                                                                                                              |
 | Tags at this commit | none                                                                                                                                             |
 | Working tree        | clean                                                                                                                                            |
@@ -5045,9 +5158,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/cw</code>                                                                     |
-| Run          | <a href="https://github.com/i2mint/cw/actions/runs/47580993882">47580993882</a>            |
+| Run          | <a href="https://github.com/i2mint/cw/actions/runs/47581237722">47581237722</a>            |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code> (in the history of the built commit) |
+| Event commit | <code>f0ea324659a4afbcaac1462a37eb4782d10d42d5</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -5072,13 +5185,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cw/0.1.17/">0.1.17</a>, newer than the documented version (0.1.16).
+Latest release: <a href="https://pypi.org/project/cw/0.1.18/">0.1.18</a>, newer than the documented version (0.1.17).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout 6d5283cfa9202ae02d7c0187c662d7a0da1cca58
+git checkout f0ea324659a4afbcaac1462a37eb4782d10d42d5
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

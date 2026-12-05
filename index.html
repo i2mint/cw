@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=d50bcae4"></script>
+    <script src="_static/documentation_options.js?v=71734efd"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.16" />
+  <meta name="docsearch:version" content="0.1.17" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -536,6 +536,7 @@
 <span class="n">dispatch</span> <span class="o">=</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">cw</span><span class="o">.</span><span class="n">dispatch</span><span class="p">,</span> <span class="n">convention</span><span class="o">=</span><span class="n">cw</span><span class="o">.</span><span class="n">MODERN</span><span class="p">,</span> <span class="n">prog</span><span class="o">=</span><span class="s2">"mytool"</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><strong>Help from the docstring.</strong> <code class="docutils literal notranslate"><span class="pre">convention=cw.DOCUMENTED</span></code> is <code class="docutils literal notranslate"><span class="pre">MODERN</span></code> plus <code class="docutils literal notranslate"><span class="pre">help_from_docstring</span></code>: each parameter’s help column is its entry in a Google-style <code class="docutils literal notranslate"><span class="pre">Args:</span></code> section (<code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">(type):</span> <span class="pre">text</span></code>, continuation lines allowed), the default is stated once (<code class="docutils literal notranslate"><span class="pre">(default:</span> <span class="pre">3)</span></code>, or <code class="docutils literal notranslate"><span class="pre">(not</span> <span class="pre">set)</span></code> for <code class="docutils literal notranslate"><span class="pre">None</span></code> and empty), the <code class="docutils literal notranslate"><span class="pre">Args:</span></code> block is left out of the command description, and no short flags are inferred from first letters. A parameter without an entry keeps the <code class="docutils literal notranslate"><span class="pre">MODERN</span></code> look; a <code class="docutils literal notranslate"><span class="pre">config</span></code> help string still wins. Works with the default help formatter.</p>
 <p><strong>One <code class="docutils literal notranslate"><span class="pre">ARGH</span></code> behaviour worth knowing before it surprises you:</strong> under <code class="docutils literal notranslate"><span class="pre">cw.ARGH</span></code>, <em>any</em> <code class="docutils literal notranslate"><span class="pre">config</span></code> entry (or <code class="docutils literal notranslate"><span class="pre">&#64;compat.arg</span></code>) on a function switches type-annotation inference off for <strong>the whole function</strong> — so adding a <code class="docutils literal notranslate"><span class="pre">help</span></code> string to one parameter can change another parameter’s coercion from <code class="docutils literal notranslate"><span class="pre">int</span></code> to <code class="docutils literal notranslate"><span class="pre">str</span></code>. That is argh’s rule (<code class="docutils literal notranslate"><span class="pre">can_use_hints</span> <span class="pre">=</span> <span class="pre">not</span> <span class="pre">declared_args</span></code>), reproduced deliberately; see <a class="reference external" href="https://github.com/i2mint/cw/blob/master/docs/adr/0003-the-merge-ladder.md">ADR-0003</a>. <code class="docutils literal notranslate"><span class="pre">convention=cw.MODERN</span></code> is the way out.</p>
 </section>
 <section id="escape-hatches">
@@ -843,7 +844,7 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'cw[d
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-05 23:12 UTC from <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58">6d5283c</a> (master) · cw 0.1.16 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-05 23:14 UTC from <a href="https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5">f0ea324</a> (master) · cw 0.1.17 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

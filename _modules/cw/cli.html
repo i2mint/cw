@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=d50bcae4"></script>
+    <script src="../../_static/documentation_options.js?v=71734efd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.16" />
+  <meta name="docsearch:version" content="0.1.17" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -762,6 +762,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArghHelpFormatter</span><span class="p">,</span> <span class="n">CommandError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">_named</span><span class="p">,</span> <span class="n">commands_from</span><span class="p">,</span> <span class="n">import_object</span><span class="p">,</span> <span class="n">is_command</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.convention</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARGH</span><span class="p">,</span> <span class="n">Convention</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cw.docstring</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_args_section</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.egress</span><span class="w"> </span><span class="kn">import</span> <span class="n">guard_no_coroutine</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.grammar</span><span class="w"> </span><span class="kn">import</span> <span class="n">GrammarError</span><span class="p">,</span> <span class="n">specs_for_function</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.ingress</span><span class="w"> </span><span class="kn">import</span> <span class="n">mk_ingress</span>
@@ -1047,7 +1048,10 @@ window.runMermaid = runMermaid;</script>
             <span class="c1"># add_argument keyword. argh assigns it in the same place.</span>
             <span class="n">action</span><span class="o">.</span><span class="n">completer</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">completer</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">parser</span><span class="o">.</span><span class="n">description</span><span class="p">:</span>
-        <span class="n">parser</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getdoc</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+        <span class="n">doc</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getdoc</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">convention</span><span class="o">.</span><span class="n">help_from_docstring</span><span class="p">:</span>
+            <span class="n">doc</span> <span class="o">=</span> <span class="n">split_args_section</span><span class="p">(</span><span class="n">doc</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">description</span> <span class="o">=</span> <span class="n">doc</span>
     <span class="n">codecs</span> <span class="o">=</span> <span class="p">{</span><span class="n">spec</span><span class="o">.</span><span class="n">param_name</span><span class="p">:</span> <span class="n">spec</span><span class="o">.</span><span class="n">codec</span> <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">specs</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">codec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
     <span class="n">renames</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">spec</span><span class="o">.</span><span class="n">argparse_dest</span><span class="p">:</span> <span class="n">spec</span><span class="o">.</span><span class="n">param_name</span>
@@ -1117,8 +1121,11 @@ window.runMermaid = runMermaid;</script>
     <span class="n">formatter_class</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One subcommand. Its listing row is its raw ``__doc__``, which is argh's choice."""</span>
+    <span class="n">listing</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__doc__</span>
+    <span class="k">if</span> <span class="n">convention</span><span class="o">.</span><span class="n">help_from_docstring</span><span class="p">:</span>
+        <span class="n">listing</span> <span class="o">=</span> <span class="n">split_args_section</span><span class="p">(</span><span class="n">listing</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">command_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="n">name</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="n">func</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span> <span class="n">formatter_class</span><span class="o">=</span><span class="n">formatter_class</span>
+        <span class="n">name</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="n">listing</span><span class="p">,</span> <span class="n">formatter_class</span><span class="o">=</span><span class="n">formatter_class</span>
     <span class="p">)</span>
     <span class="n">set_default_command</span><span class="p">(</span>
         <span class="n">command_parser</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">convention</span><span class="o">=</span><span class="n">convention</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">name</span>

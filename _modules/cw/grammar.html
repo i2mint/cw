@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=d50bcae4"></script>
+    <script src="../../_static/documentation_options.js?v=71734efd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.16" />
+  <meta name="docsearch:version" content="0.1.17" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -763,6 +763,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">HIDE</span><span class="p">,</span> <span class="n">MISSING</span><span class="p">,</span> <span class="n">DFLT_HELP</span><span class="p">,</span> <span class="n">Codec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cw.docstring</span><span class="w"> </span><span class="kn">import</span> <span class="n">documented_help</span><span class="p">,</span> <span class="n">split_args_section</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"ArgSpec"</span><span class="p">,</span>
@@ -1775,6 +1776,20 @@ window.runMermaid = runMermaid;</script>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="n">_no_such_parameter</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">by_param</span><span class="p">)</span>
 
+    <span class="n">documented</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">split_args_section</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getdoc</span><span class="p">(</span><span class="n">func</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">convention</span><span class="o">.</span><span class="n">help_from_docstring</span>
+        <span class="k">else</span> <span class="p">{}</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">documented</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">by_param</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"help"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">extra</span><span class="p">:</span>
+            <span class="n">is_switch</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">spec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"action"</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="s2">"store_true"</span><span class="p">,</span>
+                <span class="s2">"store_false"</span><span class="p">,</span>
+                <span class="s2">"count"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">spec</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="s2">"help"</span><span class="p">]</span> <span class="o">=</span> <span class="n">documented_help</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="n">flag</span><span class="o">=</span><span class="n">is_switch</span><span class="p">)</span>
     <span class="n">finished</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">_finalise_spec</span><span class="p">(</span>
             <span class="n">by_param</span><span class="p">[</span><span class="n">name</span><span class="p">],</span>

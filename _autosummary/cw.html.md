@@ -279,7 +279,7 @@ Bases: [`TypeError`](https://docs.python.org/3/builtins/exceptions.html#TypeErro
 
 `obj` does not describe a command tree, and guessing would ship a wrong CLI.
 
-### *class* cw.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)
+### *class* cw.Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -312,6 +312,16 @@ Seam 2: `(result, *, out, err) -> exit code`.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+#### help_from_docstring *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
+
+Take each parameter’s help from the `Args:` section of the function’s (Google-style)
+docstring, state its default once (`(default: X)`, or `(not set)` for `None`
+and empty), and leave the `Args:` block out of the command description. A
+parameter with no entry keeps the `default_in_help` look. The default is stated once
+only under [`cw.base.ArghHelpFormatter`](cw.base.html.md#cw.base.ArghHelpFormatter) (the default `formatter_class`); an
+`argparse.ArgumentDefaultsHelpFormatter` of your own appends its own suffix. `DOCUMENTED` is
+`MODERN` with this on and the inferred short flags off.
 
 #### hints_when_declared *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
 
@@ -379,7 +389,7 @@ Its own category so a repo that wants argh’s blindness can silence exactly thi
 warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)
 ```
 
-### cw.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
+### cw.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
 
 Add `obj`’s commands to an existing parser, optionally under one group.
 
@@ -637,7 +647,7 @@ True
 Unlike the streams, the *questions* are not a seam: this is a y/n prompt, and anything
 richer is the caller’s own code.
 
-### cw.dispatch(obj, argv=None, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, egress=None, out=None, err=None, standalone=True, completion=True, \*\*parser_kwargs)
+### cw.dispatch(obj, argv=None, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, egress=None, out=None, err=None, standalone=True, completion=True, \*\*parser_kwargs)
 
 The front door: `dispatch == run o mk_parser`.
 
@@ -774,7 +784,7 @@ not know is rendered with `str` rather than raising – which is what
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.mk_parser(obj, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, \*\*parser_kwargs)
+### cw.mk_parser(obj, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None, \*\*parser_kwargs)
 
 Build the parser `obj` describes. No parsing, no I/O, no side effects.
 
@@ -1178,7 +1188,7 @@ traceback, because a bug deserves one:
 'CommandError: no such pipeline\n'
 ```
 
-### cw.set_default_command(parser, func, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), command=None)
+### cw.set_default_command(parser, func, /, \*, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>), command=None)
 
 Bind one function to `parser`: add its arguments, and stash how to call it.
 
@@ -1253,6 +1263,7 @@ second one has been computed:
 | [`commands`](cw.commands.html.md#module-cw.commands)     | Turning an object into the `{name: callable}` tree a parser is built from.            |
 | [`compat`](cw.compat.html.md#module-cw.compat)         | Transitional argh shim: a one-line import change retires a repo.                      |
 | [`convention`](cw.convention.html.md#module-cw.convention) | What cw's defaults ARE, as one frozen value per context.                              |
+| [`docstring`](cw.docstring.html.md#module-cw.docstring)   | Per-parameter help from a Google-style `Args:` docstring section.                     |
 | [`egress`](cw.egress.html.md#module-cw.egress)         | Result to stdout: how a function's return value becomes lines and an exit code.       |
 | [`grammar`](cw.grammar.html.md#module-cw.grammar)       | How a Python signature becomes command-line arguments.                                |
 | [`ingress`](cw.ingress.html.md#module-cw.ingress)       | Namespace to call: the lines that honour `/`, `*args`, `*` and `**kwargs`.            |

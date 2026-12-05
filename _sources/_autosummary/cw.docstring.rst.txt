@@ -1,0 +1,20 @@
+cw.docstring
+============
+
+.. automodule:: cw.docstring
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ARGS_HEADERS
+      NOT_SET
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      documented_help
+      split_args_section
+   

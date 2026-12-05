@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T23:12:31Z",
+  "built_at": "2026-12-05T23:14:57Z",
   "package": {
     "name": "cw",
-    "version": "0.1.16",
+    "version": "0.1.17",
     "display_name": "cw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "6d5283cfa9202ae02d7c0187c662d7a0da1cca58",
-    "short_commit": "6d5283c",
+    "commit": "f0ea324659a4afbcaac1462a37eb4782d10d42d5",
+    "short_commit": "f0ea324",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/cw",
-    "commit_url": "https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58",
+    "commit_url": "https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/cw",
-    "sha": "6d5283cfa9202ae02d7c0187c662d7a0da1cca58",
+    "sha": "f0ea324659a4afbcaac1462a37eb4782d10d42d5",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "47580993882",
-    "run_url": "https://github.com/i2mint/cw/actions/runs/47580993882",
+    "run_id": "47581237722",
+    "run_url": "https://github.com/i2mint/cw/actions/runs/47581237722",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,21 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 12,
-    "objects_documented": 162
+    "modules_documented": 13,
+    "objects_documented": 168
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.17",
+    "latest": "0.1.18",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout 6d5283cfa9202ae02d7c0187c662d7a0da1cca58\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout f0ea324659a4afbcaac1462a37eb4782d10d42d5\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install cw` gives newer code than these docs describe."
+      "The documented version (0.1.17) is behind the latest release on PyPI (0.1.18): `pip install cw` gives newer code than these docs describe."
     ]
   }
 }

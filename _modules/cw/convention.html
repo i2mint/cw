@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=d50bcae4"></script>
+    <script src="../../_static/documentation_options.js?v=71734efd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.16" />
+  <meta name="docsearch:version" content="0.1.17" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -836,6 +836,14 @@ window.runMermaid = runMermaid;</script>
     <span class="c1">#: ``__annotations__`` raw. ``False`` reproduces argh's blindness to PEP 563, under</span>
     <span class="c1">#: which every annotation is a string and therefore infers nothing.</span>
     <span class="n">resolve_hints</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1">#: Take each parameter's help from the ``Args:`` section of the function's (Google-style)</span>
+    <span class="c1">#: docstring, state its default once (``(default: X)``, or ``(not set)`` for ``None``</span>
+    <span class="c1">#: and empty), and leave the ``Args:`` block out of the command description. A</span>
+    <span class="c1">#: parameter with no entry keeps the ``default_in_help`` look. The default is stated once</span>
+    <span class="c1">#: only under :class:`cw.base.ArghHelpFormatter` (the default ``formatter_class``); an</span>
+    <span class="c1">#: ``argparse.ArgumentDefaultsHelpFormatter`` of your own appends its own suffix. :data:`DOCUMENTED` is</span>
+    <span class="c1">#: :data:`MODERN` with this on and the inferred short flags off.</span>
+    <span class="n">help_from_docstring</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="c1">#: Seam 1: ``(Parameter, hint) -&gt; add_argument kwargs | callable | None``.</span>
     <span class="n">decode</span><span class="p">:</span> <span class="n">Decode</span> <span class="o">=</span> <span class="n">argh_decode</span>
     <span class="c1">#: Seam 2: ``(result, *, out, err) -&gt; exit code``.</span>
@@ -861,7 +869,7 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: ``egress`` iterates anything iterable rather than argh's three-type whitelist.</span>
 <span class="c1">#:</span>
 <span class="c1">#: ``default_in_help`` stays ``True`` here (ADR-0004 rule 4): docstring-derived per-parameter</span>
-<span class="c1">#: help is not in v1, so turning the default off would leave an undocumented flag with an</span>
+<span class="c1">#: help is opt-in (``help_from_docstring``, see :data:`DOCUMENTED`), so turning the default off would leave an undocumented flag with an</span>
 <span class="c1">#: empty help column -- strictly worse than argh, in the value the fleet is told to adopt.</span>
 <span class="n">MODERN</span> <span class="o">=</span> <span class="n">Convention</span><span class="p">(</span>
     <span class="n">naming</span><span class="o">=</span><span class="n">BY_NAME_IF_KWONLY</span><span class="p">,</span>
@@ -871,6 +879,11 @@ window.runMermaid = runMermaid;</script>
     <span class="n">decode</span><span class="o">=</span><span class="n">modern_decode</span><span class="p">,</span>
     <span class="n">egress</span><span class="o">=</span><span class="n">iterable_egress</span><span class="p">,</span>
 <span class="p">)</span>
+
+<span class="c1">#: :data:`MODERN` for a CLI whose functions document their parameters in an ``Args:``</span>
+<span class="c1">#: section: that section is the help column (``help_from_docstring``), and no short flags</span>
+<span class="c1">#: are inferred from the first character, which only ever guessed.</span>
+<span class="n">DOCUMENTED</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">MODERN</span><span class="p">,</span> <span class="n">help_from_docstring</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">short_flags</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 
                 </article>
