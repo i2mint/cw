@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e2f3408e"></script>
+    <script src="../../_static/documentation_options.js?v=d50bcae4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.15" />
+  <meta name="docsearch:version" content="0.1.16" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1300,6 +1300,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    'ZeroDivisionError: integer division or modulo by zero\\n'</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>  <span class="c1"># local: only this function needs it, and D4 counts module imports</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>  <span class="c1"># local, for the same reason</span>
 
     <span class="n">saved_streams</span> <span class="o">=</span> <span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
     <span class="n">_flush</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
@@ -1318,7 +1319,16 @@ window.runMermaid = runMermaid;</script>
             <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span> <span class="o">=</span> <span class="n">_stream_on_fd</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
             <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span> <span class="o">=</span> <span class="n">_stream_on_fd</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">returncode</span> <span class="o">=</span> <span class="n">call</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">0</span>
+                <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+                    <span class="c1"># argh says nothing about a raw string hint; cw's advice about it</span>
+                    <span class="c1"># must not turn up as a difference in a parity diff.</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="kn">from</span><span class="w"> </span><span class="nn">cw.grammar</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnresolvedHintWarning</span>
+                    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># standalone: no cw, nothing to silence</span>
+                        <span class="k">pass</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="n">UnresolvedHintWarning</span><span class="p">)</span>
+                    <span class="n">returncode</span> <span class="o">=</span> <span class="n">call</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">0</span>
             <span class="k">except</span> <span class="ne">SystemExit</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
                 <span class="n">returncode</span><span class="p">,</span> <span class="n">trailer</span> <span class="o">=</span> <span class="n">_exit_status</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a crash IS the recorded fact</span>

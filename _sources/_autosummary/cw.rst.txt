@@ -47,6 +47,7 @@
       BoundKeywordWarning
       CommandTreeError
       GrammarError
+      UnresolvedHintWarning
       IngressError
    
 .. rubric:: Modules

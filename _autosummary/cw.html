@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e2f3408e"></script>
+    <script src="../_static/documentation_options.js?v=d50bcae4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.15" />
+  <meta name="docsearch:version" content="0.1.16" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -545,7 +545,10 @@ fresh subprocess, which is the only place the claim can honestly be checked.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#cw.GrammarError" title="cw.GrammarError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GrammarError</span></code></a></p></td>
 <td><p>A signature and its overrides cannot be reconciled into a CLI.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cw.IngressError" title="cw.IngressError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IngressError</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cw.UnresolvedHintWarning" title="cw.UnresolvedHintWarning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnresolvedHintWarning</span></code></a></p></td>
+<td><p>A string annotation was read raw, so its parameter loses its type (<code class="docutils literal notranslate"><span class="pre">resolve_hints=False</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cw.IngressError" title="cw.IngressError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IngressError</span></code></a></p></td>
 <td><p>A parsed namespace cannot be turned into a call to this function.</p></td>
 </tr>
 </tbody>
@@ -840,6 +843,17 @@ startup failure with a message rather than a flag that silently never appears.</
 <p>In practice this means a parameter with no default was hidden from the command line
 (<code class="docutils literal notranslate"><span class="pre">config={'x':</span> <span class="pre">cw.HIDE}</span></code>), so nothing supplies it and the function’s own signature
 cannot either.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="cw.UnresolvedHintWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cw.</span></span><span class="sig-name descname"><span class="pre">UnresolvedHintWarning</span></span><a class="reference internal" href="../_modules/cw/grammar.html#UnresolvedHintWarning"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cw.UnresolvedHintWarning" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#UserWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UserWarning</span></code></a></p>
+<p>A string annotation was read raw, so its parameter loses its type (<code class="docutils literal notranslate"><span class="pre">resolve_hints=False</span></code>).</p>
+<p>Its own category so a repo that wants argh’s blindness can silence exactly this:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="n">cw</span><span class="o">.</span><span class="n">UnresolvedHintWarning</span><span class="p">)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -1847,6 +1861,7 @@ second one has been computed:</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.GrammarError"><code class="docutils literal notranslate"><span class="pre">GrammarError</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.IngressError"><code class="docutils literal notranslate"><span class="pre">IngressError</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.UnresolvedHintWarning"><code class="docutils literal notranslate"><span class="pre">UnresolvedHintWarning</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.add_commands"><code class="docutils literal notranslate"><span class="pre">add_commands()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.argh_decode"><code class="docutils literal notranslate"><span class="pre">argh_decode()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cw.argh_egress"><code class="docutils literal notranslate"><span class="pre">argh_egress()</span></code></a></li>

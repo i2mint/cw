@@ -2,16 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-11-22 22:38 UTC** from commit <a href="https://github.com/i2mint/cw/commit/ef800c554e24296d36d991870f3f0bcb65cc9e14"><code>ef800c5</code></a> on branch <code>master</code>, for **cw 0.1.15** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:12 UTC** from commit <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283c</code></a> on branch <code>master</code>, for **cw 0.1.16** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install cw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/cw/commit/ef800c554e24296d36d991870f3f0bcb65cc9e14"><code>ef800c554e24296d36d991870f3f0bcb65cc9e14</code></a> |
+| Commit              | <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code></a> |
 | Branch              | <code>master</code>                                                                                                                              |
 | Tags at this commit | none                                                                                                                                             |
 | Working tree        | clean                                                                                                                                            |
@@ -22,15 +24,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/cw</code>                                                                     |
-| Run          | <a href="https://github.com/i2mint/cw/actions/runs/45078775623">45078775623</a>            |
+| Run          | <a href="https://github.com/i2mint/cw/actions/runs/47580993882">47580993882</a>            |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>ef800c554e24296d36d991870f3f0bcb65cc9e14</code> (in the history of the built commit) |
+| Event commit | <code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +51,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cw/0.1.15/">0.1.15</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/cw/0.1.17/">0.1.17</a>, newer than the documented version (0.1.16).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout ef800c554e24296d36d991870f3f0bcb65cc9e14
-pip install "epythet==0.2.23"
+git checkout 6d5283cfa9202ae02d7c0187c662d7a0da1cca58
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

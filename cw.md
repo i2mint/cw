@@ -1,4 +1,4 @@
-> built 2026-11-22 22:38 UTC from ef800c5 (master) · cw 0.1.15. Details: build_info.json
+> built 2026-12-05 23:12 UTC from 6d5283c (master) · cw 0.1.16. Details: build_info.json
 
 # index.html.md
 
@@ -2814,12 +2814,13 @@ True
 
 ### Exceptions
 
-| [`CommandError`](_autosummary/cw.html.md#cw.CommandError)([message, code])   | An *expected* failure: one line to stderr, no traceback, `exit(code)`.       |
-|----------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`BoundKeywordWarning`](_autosummary/cw.html.md#cw.BoundKeywordWarning)             | A `functools.partial`'s pre-bound keyword is still exposed as a CLI option.  |
-| [`CommandTreeError`](_autosummary/cw.html.md#cw.CommandTreeError)                | `obj` does not describe a command tree, and guessing would ship a wrong CLI. |
-| [`GrammarError`](_autosummary/cw.html.md#cw.GrammarError)                    | A signature and its overrides cannot be reconciled into a CLI.               |
-| [`IngressError`](_autosummary/cw.html.md#cw.IngressError)                    | A parsed namespace cannot be turned into a call to this function.            |
+| [`CommandError`](_autosummary/cw.html.md#cw.CommandError)([message, code])   | An *expected* failure: one line to stderr, no traceback, `exit(code)`.                     |
+|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`BoundKeywordWarning`](_autosummary/cw.html.md#cw.BoundKeywordWarning)             | A `functools.partial`'s pre-bound keyword is still exposed as a CLI option.                |
+| [`CommandTreeError`](_autosummary/cw.html.md#cw.CommandTreeError)                | `obj` does not describe a command tree, and guessing would ship a wrong CLI.               |
+| [`GrammarError`](_autosummary/cw.html.md#cw.GrammarError)                    | A signature and its overrides cannot be reconciled into a CLI.                             |
+| [`UnresolvedHintWarning`](_autosummary/cw.html.md#cw.UnresolvedHintWarning)           | A string annotation was read raw, so its parameter loses its type (`resolve_hints=False`). |
+| [`IngressError`](_autosummary/cw.html.md#cw.IngressError)                    | A parsed namespace cannot be turned into a call to this function.                          |
 
 ### *class* cw.ArghHelpFormatter(prog, indent_increment=2, max_help_position=24, width=None)
 
@@ -3089,6 +3090,18 @@ A parsed namespace cannot be turned into a call to this function.
 In practice this means a parameter with no default was hidden from the command line
 (`config={'x': cw.HIDE}`), so nothing supplies it and the function’s own signature
 cannot either.
+
+### *exception* cw.UnresolvedHintWarning
+
+Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWarning)
+
+A string annotation was read raw, so its parameter loses its type (`resolve_hints=False`).
+
+Its own category so a repo that wants argh’s blindness can silence exactly this:
+
+```default
+warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)
+```
 
 ### cw.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
 
@@ -5010,16 +5023,18 @@ and `re.sub` would read the remaining `\p` as a bad escape.
 
 # About this build
 
-This documentation was built on **2026-11-22 22:38 UTC** from commit <a href="https://github.com/i2mint/cw/commit/ef800c554e24296d36d991870f3f0bcb65cc9e14"><code>ef800c5</code></a> on branch <code>master</code>, for **cw 0.1.15** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 23:12 UTC** from commit <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283c</code></a> on branch <code>master</code>, for **cw 0.1.16** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install cw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/cw/commit/ef800c554e24296d36d991870f3f0bcb65cc9e14"><code>ef800c554e24296d36d991870f3f0bcb65cc9e14</code></a> |
+| Commit              | <a href="https://github.com/i2mint/cw/commit/6d5283cfa9202ae02d7c0187c662d7a0da1cca58"><code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code></a> |
 | Branch              | <code>master</code>                                                                                                                              |
 | Tags at this commit | none                                                                                                                                             |
 | Working tree        | clean                                                                                                                                            |
@@ -5030,15 +5045,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/cw</code>                                                                     |
-| Run          | <a href="https://github.com/i2mint/cw/actions/runs/45078775623">45078775623</a>            |
+| Run          | <a href="https://github.com/i2mint/cw/actions/runs/47580993882">47580993882</a>            |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>ef800c554e24296d36d991870f3f0bcb65cc9e14</code> (in the history of the built commit) |
+| Event commit | <code>6d5283cfa9202ae02d7c0187c662d7a0da1cca58</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -5057,14 +5072,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/cw/0.1.15/">0.1.15</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/cw/0.1.17/">0.1.17</a>, newer than the documented version (0.1.16).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout ef800c554e24296d36d991870f3f0bcb65cc9e14
-pip install "epythet==0.2.23"
+git checkout 6d5283cfa9202ae02d7c0187c662d7a0da1cca58
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

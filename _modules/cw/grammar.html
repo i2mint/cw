@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e2f3408e"></script>
+    <script src="../../_static/documentation_options.js?v=d50bcae4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.15" />
+  <meta name="docsearch:version" content="0.1.16" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -759,6 +759,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cw.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">HIDE</span><span class="p">,</span> <span class="n">MISSING</span><span class="p">,</span> <span class="n">DFLT_HELP</span><span class="p">,</span> <span class="n">Codec</span>
@@ -872,6 +873,18 @@ window.runMermaid = runMermaid;</script>
     <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">Set</span><span class="p">,</span>
     <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">MutableSet</span><span class="p">,</span>
 <span class="p">)</span>
+
+
+<div class="viewcode-block" id="UnresolvedHintWarning">
+<a class="viewcode-back" href="../../_autosummary/cw.html#cw.UnresolvedHintWarning">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UnresolvedHintWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A string annotation was read raw, so its parameter loses its type (``resolve_hints=False``).</span>
+
+<span class="sd">    Its own category so a repo that wants argh's blindness can silence exactly this::</span>
+
+<span class="sd">        warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)</span>
+<span class="sd">    """</span></div>
+
 
 
 <div class="viewcode-block" id="GrammarError">
@@ -1404,6 +1417,92 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">raw</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_user_stacklevel</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``stacklevel`` that points a warning at the first frame outside cw."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+    <span class="n">package</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+    <span class="n">level</span><span class="p">,</span> <span class="n">frame</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">_getframe</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">while</span> <span class="n">frame</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">f_code</span><span class="o">.</span><span class="n">co_filename</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">package</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">level</span>
+        <span class="n">level</span><span class="p">,</span> <span class="n">frame</span> <span class="o">=</span> <span class="n">level</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_back</span>
+    <span class="k">return</span> <span class="n">level</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_without_none</span><span class="p">(</span><span class="n">hint</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``Optional[X]`` -&gt; ``X`` (Python &lt; 3.11 makes ``x: str = None`` an ``Optional``)."""</span>
+    <span class="k">if</span> <span class="n">typing</span><span class="o">.</span><span class="n">get_origin</span><span class="p">(</span><span class="n">hint</span><span class="p">)</span> <span class="ow">is</span> <span class="n">typing</span><span class="o">.</span><span class="n">Union</span><span class="p">:</span>
+        <span class="n">rest</span> <span class="o">=</span> <span class="p">[</span><span class="n">arg</span> <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">typing</span><span class="o">.</span><span class="n">get_args</span><span class="p">(</span><span class="n">hint</span><span class="p">)</span> <span class="k">if</span> <span class="n">arg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">type</span><span class="p">(</span><span class="kc">None</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">rest</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">hint</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_on_unread_string_hints</span><span class="p">(</span>
+    <span class="n">func</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">specs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"ArgSpec"</span><span class="p">],</span> <span class="n">convention</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Warn when raw string hints silently drop the type of a visible parameter.</span>
+
+<span class="sd">    Under ``resolve_hints=False`` (argh's reading) a module with</span>
+<span class="sd">    ``from __future__ import annotations`` has only string hints, which match nothing,</span>
+<span class="sd">    so ``n: int = None`` reaches the function as text. Asked of the *finished* specs, so</span>
+<span class="sd">    a parameter hidden or typed by ``config`` is not named, and decided by the</span>
+<span class="sd">    convention's own ``decode`` on the resolved hint: only a parameter that resolving</span>
+<span class="sd">    would actually give a ``type`` or ``nargs`` is named (not ``str``, ``Any`` or a</span>
+<span class="sd">    ``bool`` flag, whose default already says what it is). ``CW_QUIET`` silences it.</span>
+
+<span class="sd">    &gt;&gt;&gt; import warnings</span>
+<span class="sd">    &gt;&gt;&gt; def f(*, n: "int" = None, name: "str" = None, k: "int" = 3): ...</span>
+<span class="sd">    &gt;&gt;&gt; with warnings.catch_warnings(record=True) as w:</span>
+<span class="sd">    ...     warnings.simplefilter("always")</span>
+<span class="sd">    ...     _ = specs_for_function(f, convention=_default_convention())</span>
+<span class="sd">    &gt;&gt;&gt; len(w), "n" in str(w[0].message), "name" in str(w[0].message)</span>
+<span class="sd">    (1, True, False)</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"CW_QUIET"</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="s2">"__annotations__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">hint</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">hint</span> <span class="ow">in</span> <span class="n">raw</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">return</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">resolved</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">get_type_hints</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># an unresolvable name: stay silent rather than guess</span>
+        <span class="k">return</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">func</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
+    <span class="n">lost</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">specs</span><span class="p">:</span>
+        <span class="n">param</span> <span class="o">=</span> <span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">param_name</span><span class="p">)</span>
+        <span class="n">hint</span> <span class="o">=</span> <span class="n">_without_none</span><span class="p">(</span><span class="n">resolved</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">param_name</span><span class="p">))</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">param</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">param_name</span><span class="p">),</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="n">hint</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="n">param</span><span class="o">.</span><span class="n">default</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">empty</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"nargs"</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">}</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">extra</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">gives</span> <span class="o">=</span> <span class="n">_as_add_argument_kwargs</span><span class="p">(</span><span class="n">convention</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">hint</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"nargs"</span><span class="p">}</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">gives</span><span class="p">):</span>
+            <span class="n">lost</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">param_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">lost</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"cw: </span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">func</span><span class="p">,</span><span class="w"> </span><span class="s1">'__name__'</span><span class="p">,</span><span class="w"> </span><span class="n">func</span><span class="p">)</span><span class="si">}</span><span class="s2">: the annotation of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="s2">"is a string (e.g. from __future__ import annotations), which this convention "</span>
+            <span class="s2">"does not resolve (resolve_hints=False), so the value keeps no type. Pass "</span>
+            <span class="s2">"resolve_hints=True on your convention (dataclasses.replace) or use "</span>
+            <span class="s2">"cw.MODERN; CW_QUIET=1 silences this."</span><span class="p">,</span>
+            <span class="n">UnresolvedHintWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="n">_user_stacklevel</span><span class="p">(),</span>
+        <span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_names_by_default</span><span class="p">(</span><span class="n">naming</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">signature</span><span class="p">:</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Signature</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Whether a positional-or-keyword parameter with a default is named (an option).</span>
 
@@ -1676,7 +1775,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="n">_no_such_parameter</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">by_param</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="p">[</span>
+    <span class="n">finished</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">_finalise_spec</span><span class="p">(</span>
             <span class="n">by_param</span><span class="p">[</span><span class="n">name</span><span class="p">],</span>
             <span class="n">parser_adds_help</span><span class="o">=</span><span class="n">parser_adds_help</span><span class="p">,</span>
@@ -1684,7 +1783,10 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">order</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">by_param</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">hidden</span>
-    <span class="p">]</span></div>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">use_hints</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">convention</span><span class="o">.</span><span class="n">resolve_hints</span><span class="p">:</span>
+        <span class="n">_warn_on_unread_string_hints</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">finished</span><span class="p">,</span> <span class="n">convention</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">finished</span></div>
 
 
 

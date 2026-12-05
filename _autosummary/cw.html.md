@@ -90,12 +90,13 @@ True
 
 ### Exceptions
 
-| [`CommandError`](#cw.CommandError)([message, code])   | An *expected* failure: one line to stderr, no traceback, `exit(code)`.       |
-|----------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`BoundKeywordWarning`](#cw.BoundKeywordWarning)             | A `functools.partial`'s pre-bound keyword is still exposed as a CLI option.  |
-| [`CommandTreeError`](#cw.CommandTreeError)                | `obj` does not describe a command tree, and guessing would ship a wrong CLI. |
-| [`GrammarError`](#cw.GrammarError)                    | A signature and its overrides cannot be reconciled into a CLI.               |
-| [`IngressError`](#cw.IngressError)                    | A parsed namespace cannot be turned into a call to this function.            |
+| [`CommandError`](#cw.CommandError)([message, code])   | An *expected* failure: one line to stderr, no traceback, `exit(code)`.                     |
+|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`BoundKeywordWarning`](#cw.BoundKeywordWarning)             | A `functools.partial`'s pre-bound keyword is still exposed as a CLI option.                |
+| [`CommandTreeError`](#cw.CommandTreeError)                | `obj` does not describe a command tree, and guessing would ship a wrong CLI.               |
+| [`GrammarError`](#cw.GrammarError)                    | A signature and its overrides cannot be reconciled into a CLI.                             |
+| [`UnresolvedHintWarning`](#cw.UnresolvedHintWarning)           | A string annotation was read raw, so its parameter loses its type (`resolve_hints=False`). |
+| [`IngressError`](#cw.IngressError)                    | A parsed namespace cannot be turned into a call to this function.                          |
 
 ### *class* cw.ArghHelpFormatter(prog, indent_increment=2, max_help_position=24, width=None)
 
@@ -365,6 +366,18 @@ A parsed namespace cannot be turned into a call to this function.
 In practice this means a parameter with no default was hidden from the command line
 (`config={'x': cw.HIDE}`), so nothing supplies it and the function’s own signature
 cannot either.
+
+### *exception* cw.UnresolvedHintWarning
+
+Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWarning)
+
+A string annotation was read raw, so its parameter loses its type (`resolve_hints=False`).
+
+Its own category so a repo that wants argh’s blindness can silence exactly this:
+
+```default
+warnings.filterwarnings('ignore', category=cw.UnresolvedHintWarning)
+```
 
 ### cw.add_commands(parser, obj, /, \*, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, config=None, convention=Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>), decode=None)
 
