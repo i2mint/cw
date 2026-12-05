@@ -218,6 +218,14 @@ class Codec:
 DFLT_HELP = "%(default)s"
 
 
+class DocumentedHelp(str):
+    """A help string that already states the default, so no suffix is appended to it.
+
+    Marks the strings :func:`cw.docstring.documented_help` makes.
+    :class:`ArghHelpFormatter` leaves them as they are.
+    """
+
+
 class ArghHelpFormatter(
     argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter
 ):
@@ -315,6 +323,11 @@ class ArghHelpFormatter(
                 self.NONE_IN_HELP if default is None else self.render_default(default)
             )
         return params
+
+    def _get_help_string(self, action: argparse.Action) -> str:
+        if isinstance(action.help, DocumentedHelp):
+            return action.help
+        return super()._get_help_string(action)
 
     def _expand_help(self, action: argparse.Action) -> str:
         return self._get_help_string(action) % self._help_params(action)

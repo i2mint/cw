@@ -120,6 +120,14 @@ class Convention:
     #: ``__annotations__`` raw. ``False`` reproduces argh's blindness to PEP 563, under
     #: which every annotation is a string and therefore infers nothing.
     resolve_hints: bool = False
+    #: Take each parameter's help from the ``Args:`` section of the function's (Google-style)
+    #: docstring, state its default once (``(default: X)``, or ``(not set)`` for ``None``
+    #: and empty), and leave the ``Args:`` block out of the command description. A
+    #: parameter with no entry keeps the ``default_in_help`` look. The default is stated once
+    #: only under :class:`cw.base.ArghHelpFormatter` (the default ``formatter_class``); an
+    #: ``argparse.ArgumentDefaultsHelpFormatter`` of your own appends its own suffix. :data:`DOCUMENTED` is
+    #: :data:`MODERN` with this on and the inferred short flags off.
+    help_from_docstring: bool = False
     #: Seam 1: ``(Parameter, hint) -> add_argument kwargs | callable | None``.
     decode: Decode = argh_decode
     #: Seam 2: ``(result, *, out, err) -> exit code``.
@@ -144,7 +152,7 @@ ARGH_LEGACY = dataclasses.replace(ARGH, naming=BY_NAME_LEGACY)
 #: ``egress`` iterates anything iterable rather than argh's three-type whitelist.
 #:
 #: ``default_in_help`` stays ``True`` here (ADR-0004 rule 4): docstring-derived per-parameter
-#: help is not in v1, so turning the default off would leave an undocumented flag with an
+#: help is opt-in (``help_from_docstring``, see :data:`DOCUMENTED`), so turning the default off would leave an undocumented flag with an
 #: empty help column -- strictly worse than argh, in the value the fleet is told to adopt.
 MODERN = Convention(
     naming=BY_NAME_IF_KWONLY,
@@ -154,3 +162,8 @@ MODERN = Convention(
     decode=modern_decode,
     egress=iterable_egress,
 )
+
+#: :data:`MODERN` for a CLI whose functions document their parameters in an ``Args:``
+#: section: that section is the help column (``help_from_docstring``), and no short flags
+#: are inferred from the first character, which only ever guessed.
+DOCUMENTED = dataclasses.replace(MODERN, help_from_docstring=True, short_flags=False)

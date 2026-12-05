@@ -132,6 +132,8 @@ their `--help` strictly worse than the argh they are leaving.
 the default is a poor substitute for a description, but it is more information than a blank
 column, and D2's promise is that `MODERN` is an *improvement*.
 
+*Amended (i2mint/cw#67):* docstring-derived help now ships, opt-in, as `cw.DOCUMENTED` (`MODERN` + `help_from_docstring`, no inferred short flags). `MODERN` itself is unchanged, so its `--help` does not move under existing consumers.
+
 `Convention` also has **no `formatter_class` field** (ADR-0006 cut it as duplicated by
 `**parser_kwargs`). A caller who wants argparse's own defaults renderer passes it where
 argparse names it:

@@ -205,6 +205,8 @@ import functools, cw
 dispatch = functools.partial(cw.dispatch, convention=cw.MODERN, prog="mytool")
 ```
 
+**Help from the docstring.** `convention=cw.DOCUMENTED` is `MODERN` plus `help_from_docstring`: each parameter's help column is its entry in a Google-style `Args:` section (`name (type): text`, continuation lines allowed), the default is stated once (`(default: 3)`, or `(not set)` for `None` and empty), the `Args:` block is left out of the command description, and no short flags are inferred from first letters. A parameter without an entry keeps the `MODERN` look; a `config` help string still wins. Works with the default help formatter.
+
 **One `ARGH` behaviour worth knowing before it surprises you:** under `cw.ARGH`, *any* `config` entry (or `@compat.arg`) on a function switches type-annotation inference off for **the whole function** — so adding a `help` string to one parameter can change another parameter's coercion from `int` to `str`. That is argh's rule (`can_use_hints = not declared_args`), reproduced deliberately; see [ADR-0003](https://github.com/i2mint/cw/blob/master/docs/adr/0003-the-merge-ladder.md). `convention=cw.MODERN` is the way out.
 
 ## Escape hatches
