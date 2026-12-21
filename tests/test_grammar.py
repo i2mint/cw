@@ -106,6 +106,23 @@ def test_bool_true_gives_store_false():
     assert kwargs_of(f)["quiet"]["action"] == "store_true"
 
 
+class _AmbiguousEq:
+    """Like a numpy array: comparing it with == (hence `in`) raises."""
+
+    def __eq__(self, other):
+        raise ValueError("The truth value of an array is ambiguous")
+
+    __hash__ = None
+
+
+def test_array_like_default_does_not_crash_spec_building():
+    # String annotations (as under `from __future__ import annotations`) take the path
+    # that inspects the default.
+    def f(*, w: "_AmbiguousEq" = _AmbiguousEq()): ...
+
+    assert flags_of(f)  # building the specs is enough
+
+
 def test_h_is_always_lost_to_help():
     def f(*, host="localhost"): ...
 
