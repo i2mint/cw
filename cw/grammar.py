@@ -735,7 +735,9 @@ def _warn_on_unread_string_hints(
             param is None
             or not isinstance(raw.get(spec.param_name), str)
             or hint in (None, bool, str)
-            or param.default not in (None, inspect.Parameter.empty)
+            or not (
+                param.default is None or param.default is inspect.Parameter.empty
+            )  # identity, not ==: an array default's == is ambiguous
             or {"type", "nargs", "action"} & set(spec.extra)
         ):
             continue
