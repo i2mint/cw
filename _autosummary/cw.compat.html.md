@@ -152,7 +152,7 @@ True
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *exception* cw.compat.CommandError(message='', , code=1)
+### *exception* cw.compat.CommandError(message='', `*`, code=1)
 
 Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
@@ -178,7 +178,7 @@ reaches cw without a translation table in between.
 'by_name_if_has_default'
 ```
 
-### cw.compat.add_commands(parser, functions, , name_mapping_policy=None, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, func_kwargs=None)
+### cw.compat.add_commands(parser, functions, `*`, name_mapping_policy=None, group_name=None, namespace=None, group_kwargs=None, namespace_kwargs=None, func_kwargs=None)
 
 argh’s `add_commands`, accepting the pre-0.30 spelling as well.
 
@@ -286,7 +286,7 @@ behaviour rather than a `TypeError`. `output_file=None` returns the output strin
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cw.compat.dispatch_command(function, argv=None, , old_name_mapping_policy=True, \*\*kwargs)
+### cw.compat.dispatch_command(function, argv=None, `*`, old_name_mapping_policy=True, \*\*kwargs)
 
 argh’s `dispatch_command`: one function, no command word.
 
@@ -294,7 +294,7 @@ argh’s `dispatch_command`: one function, no command word.
 is argh’s and cw’s default, `BY_NAME_IF_HAS_DEFAULT`); an explicit
 `name_mapping_policy` overrides it.
 
-### cw.compat.dispatch_commands(functions, argv=None, , old_name_mapping_policy=True, \*\*kwargs)
+### cw.compat.dispatch_commands(functions, argv=None, `*`, old_name_mapping_policy=True, \*\*kwargs)
 
 argh’s `dispatch_commands`: build a parser for `functions` and run it.
 
@@ -314,7 +314,7 @@ as in argh. `old_name_mapping_policy=False` selects
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### cw.compat.set_default_command(parser, function, , name_mapping_policy=None, \*\*kwargs)
+### cw.compat.set_default_command(parser, function, `*`, name_mapping_policy=None, \*\*kwargs)
 
 argh’s `set_default_command`: make `function` the parser’s only command.
 

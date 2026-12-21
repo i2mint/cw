@@ -135,7 +135,7 @@ What `choices` are joined by when a help string interpolates `%(choices)s`.
 
 What a `None` default renders as in the help column.
 
-#### *static* render_default(obj,)
+#### *static* render_default(obj, `/`)
 
 How a non-`None` default is rendered. `repr`, so a `str` keeps its quotes and
 is distinguishable from the bare word.
@@ -188,7 +188,7 @@ And never on a passthrough value – which is what lets a sentinel survive:
 ('list', 'BASS')
 ```
 
-### *exception* cw.base.CommandError(message='', , code=1)
+### *exception* cw.base.CommandError(message='', `*`, code=1)
 
 Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 

@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T23:14:57Z",
+  "built_at": "2026-12-21T09:27:01Z",
   "package": {
     "name": "cw",
-    "version": "0.1.17",
+    "version": "0.1.18",
     "display_name": "cw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "f0ea324659a4afbcaac1462a37eb4782d10d42d5",
-    "short_commit": "f0ea324",
+    "commit": "07c8450b27d9e197888abb57bf35cd11bdbb7285",
+    "short_commit": "07c8450",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/cw",
-    "commit_url": "https://github.com/i2mint/cw/commit/f0ea324659a4afbcaac1462a37eb4782d10d42d5",
+    "commit_url": "https://github.com/i2mint/cw/commit/07c8450b27d9e197888abb57bf35cd11bdbb7285",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/cw",
-    "sha": "f0ea324659a4afbcaac1462a37eb4782d10d42d5",
+    "sha": "07c8450b27d9e197888abb57bf35cd11bdbb7285",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "47581237722",
-    "run_url": "https://github.com/i2mint/cw/actions/runs/47581237722",
+    "run_id": "50769515954",
+    "run_url": "https://github.com/i2mint/cw/actions/runs/50769515954",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.18",
+    "latest": "0.1.19",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout f0ea324659a4afbcaac1462a37eb4782d10d42d5\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout 07c8450b27d9e197888abb57bf35cd11bdbb7285\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.17) is behind the latest release on PyPI (0.1.18): `pip install cw` gives newer code than these docs describe."
+      "The documented version (0.1.18) is behind the latest release on PyPI (0.1.19): `pip install cw` gives newer code than these docs describe."
     ]
   }
 }

@@ -177,7 +177,7 @@ checks it:
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### cw.cli.enable_completion(parser, , , silent=True)
+### cw.cli.enable_completion(parser, `/`, `*`, silent=True)
 
 Offer `parser` to `argcomplete`, if it is installed.
 
@@ -244,7 +244,7 @@ Completion is **not** fired here. `argcomplete.autocomplete()` reads the
 environment and may exit the process, and `mk_parser` is what a test inspects; so
 completion happens in [`run()`](#cw.cli.run), which is also where argh does it.
 
-### cw.cli.run(parser, argv=None, , config=None, convention=None, egress=None, out=None, err=None, standalone=True, completion=True)
+### cw.cli.run(parser, argv=None, `*`, config=None, convention=None, egress=None, out=None, err=None, standalone=True, completion=True)
 
 Parse `argv` with `parser`, call the command it names, and report.
 

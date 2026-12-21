@@ -129,7 +129,7 @@ build. Keyword arguments go to [`audit()`](#cw.audit.audit).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cw.audit.audit(path='.', , exclude_dirs=frozenset({'.git', '.hg', '.mypy_cache', '.nox', '.pytest_cache', '.ruff_cache', '.tox', '_\_pycache_\_', 'node_modules', 'site-packages'}), exclude_top_dirs=frozenset({'.venv', 'build', 'dist', 'env', 'venv'}))
+### cw.audit.audit(path='.', `*`, exclude_dirs=frozenset({'.git', '.hg', '.mypy_cache', '.nox', '.pytest_cache', '.ruff_cache', '.tox', '_\_pycache_\_', 'node_modules', 'site-packages'}), exclude_top_dirs=frozenset({'.venv', 'build', 'dist', 'env', 'venv'}))
 
 Audit a file or a source tree; return every residual `argh` finding.
 
@@ -154,7 +154,7 @@ relative to `path` when it is a directory. A file that cannot be read or parsed 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](#cw.audit.Finding)]
 
-### cw.audit.audit_dependencies(text, , path='<string>', always=False, pipfile=False, conda=False)
+### cw.audit.audit_dependencies(text, `*`, path='<string>', always=False, pipfile=False, conda=False)
 
 Findings for `argh` declared as a requirement in one metadata file’s text.
 
@@ -187,7 +187,7 @@ Findings for `argh` declared as a requirement in one metadata file’s text.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](#cw.audit.Finding)]
 
-### cw.audit.audit_source(source, , path='<string>')
+### cw.audit.audit_source(source, `*`, path='<string>')
 
 Findings for one Python source (text or bytes), sorted by line.
 

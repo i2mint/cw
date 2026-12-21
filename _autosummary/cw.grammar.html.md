@@ -297,7 +297,7 @@ True
 * **Return type:**
   [`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cw.grammar.cli_name(name, , , hyphenate=True)
+### cw.grammar.cli_name(name, `/`, `*`, hyphenate=True)
 
 The one name-mangling rule, applied to commands, groups, flags and config keys.
 
@@ -313,7 +313,7 @@ named in the other.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cw.grammar.command_name(func, , , hyphenate=True)
+### cw.grammar.command_name(func, `/`, `*`, hyphenate=True)
 
 The command word for a callable: its `__name__`, with `_` becoming `-`.
 
@@ -383,7 +383,7 @@ True
 * **Return type:**
   [`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cw.grammar.specs_for_function(func, , , convention=None, config=None, decode=None, parser_adds_help=True)
+### cw.grammar.specs_for_function(func, `/`, `*`, convention=None, config=None, decode=None, parser_adds_help=True)
 
 The whole grammar: one function in, its command-line arguments out.
 

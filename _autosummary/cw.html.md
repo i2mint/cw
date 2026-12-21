@@ -176,7 +176,7 @@ What `choices` are joined by when a help string interpolates `%(choices)s`.
 
 What a `None` default renders as in the help column.
 
-#### *static* render_default(obj,)
+#### *static* render_default(obj, `/`)
 
 How a non-`None` default is rendered. `repr`, so a `str` keeps its quotes and
 is distinguishable from the bare word.
@@ -242,7 +242,7 @@ And never on a passthrough value – which is what lets a sentinel survive:
 ('list', 'BASS')
 ```
 
-### *exception* cw.CommandError(message='', , code=1)
+### *exception* cw.CommandError(message='', `*`, code=1)
 
 Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
@@ -306,7 +306,7 @@ Seam 1: `(Parameter, hint) -> add_argument kwargs | callable | None`.
 
 Give every argument the help string `'%(default)s'`.
 
-#### egress(, out=None, err=None)
+#### egress(`*`, out=None, err=None)
 
 Seam 2: `(result, *, out, err) -> exit code`.
 
@@ -472,7 +472,7 @@ True
 * **Return type:**
   [`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### cw.argh_egress(result, , out=None, err=None)
+### cw.argh_egress(result, `*`, out=None, err=None)
 
 Seam 2’s default: argh’s type **whitelist**, footguns included.
 
@@ -502,7 +502,7 @@ an egress which *does* write to the error stream is a drop-in replacement.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.cli_name(name, , , hyphenate=True)
+### cw.cli_name(name, `/`, `*`, hyphenate=True)
 
 The one name-mangling rule, applied to commands, groups, flags and config keys.
 
@@ -518,7 +518,7 @@ named in the other.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cw.command_name(func, , , hyphenate=True)
+### cw.command_name(func, `/`, `*`, hyphenate=True)
 
 The command word for a callable: its `__name__`, with `_` becoming `-`.
 
@@ -543,7 +543,7 @@ __name__. Pass it explicitly with the mapping form: cw.dispatch({"my-command": o
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cw.commands_from(obj, , , convention=None, \_depth=0)
+### cw.commands_from(obj, `/`, `*`, convention=None, \_depth=0)
 
 `obj` -> `{name: callable}`, with a nested mapping for each group.
 
@@ -605,7 +605,7 @@ could be attribute names or object references. Pass the module itself (its __all
 used), or spell the mapping: {name: getattr(module, name) for name in module.__all__}.
 ```
 
-### cw.confirm(action, , , default=None, skip=False, in_=None, out=None)
+### cw.confirm(action, `/`, `*`, default=None, skip=False, in_=None, out=None)
 
 A `y/n` prompt, reproducing `argh.confirm` – the fleet’s one interaction use.
 
@@ -689,7 +689,7 @@ checks it:
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### cw.enable_completion(parser, , , silent=True)
+### cw.enable_completion(parser, `/`, `*`, silent=True)
 
 Offer `parser` to `argcomplete`, if it is installed.
 
@@ -716,7 +716,7 @@ scripts. There is a test that greps for it.
 True
 ```
 
-### cw.iterable_egress(result, , out=None, err=None)
+### cw.iterable_egress(result, `*`, out=None, err=None)
 
 `cw.MODERN`’s egress: the `Iterable` protocol instead of argh’s whitelist.
 
@@ -740,7 +740,7 @@ A `map`, a `set`, a `dict_keys` – anything iterable that is not a `str`,
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.json_egress(result, , out=None, err=None, indent=2, dumps=None, passthrough=())
+### cw.json_egress(result, `*`, out=None, err=None, indent=2, dumps=None, passthrough=())
 
 One JSON document, for a command whose result is data rather than lines.
 
@@ -1135,7 +1135,7 @@ True
 True
 ```
 
-### cw.run(parser, argv=None, , config=None, convention=None, egress=None, out=None, err=None, standalone=True, completion=True)
+### cw.run(parser, argv=None, `*`, config=None, convention=None, egress=None, out=None, err=None, standalone=True, completion=True)
 
 Parse `argv` with `parser`, call the command it names, and report.
 
@@ -1221,7 +1221,7 @@ a caller binding a single command has no reason to pass it.
 * **Return type:**
   [`ArgumentParser`](https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser)
 
-### cw.write_lines(lines, , , out=None, flush=True)
+### cw.write_lines(lines, `/`, `*`, out=None, flush=True)
 
 Write `str(line) + '\n'` for each item, **lazily**.
 

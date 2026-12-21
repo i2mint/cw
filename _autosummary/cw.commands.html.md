@@ -59,7 +59,7 @@ Bases: [`TypeError`](https://docs.python.org/3/builtins/exceptions.html#TypeErro
 
 `obj` does not describe a command tree, and guessing would ship a wrong CLI.
 
-### cw.commands.commands_from(obj, , , convention=None, \_depth=0)
+### cw.commands.commands_from(obj, `/`, `*`, convention=None, \_depth=0)
 
 `obj` -> `{name: callable}`, with a nested mapping for each group.
 

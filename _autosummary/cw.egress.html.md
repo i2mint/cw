@@ -62,7 +62,7 @@ blank line:
 | [`confirm`](#cw.egress.confirm)(action, /, \*[, default, skip, in_, out]) | A `y/n` prompt, reproducing `argh.confirm` -- the fleet's one interaction use.                                                           |
 | [`guard_no_coroutine`](#cw.egress.guard_no_coroutine)(result)                        | Raise an informative [`TypeError`](https://docs.python.org/3/builtins/exceptions.html#TypeError) if `result` is an un-awaited coroutine. |
 
-### cw.egress.argh_egress(result, , out=None, err=None)
+### cw.egress.argh_egress(result, `*`, out=None, err=None)
 
 Seam 2’s default: argh’s type **whitelist**, footguns included.
 
@@ -92,7 +92,7 @@ an egress which *does* write to the error stream is a drop-in replacement.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.egress.confirm(action, , , default=None, skip=False, in_=None, out=None)
+### cw.egress.confirm(action, `/`, `*`, default=None, skip=False, in_=None, out=None)
 
 A `y/n` prompt, reproducing `argh.confirm` – the fleet’s one interaction use.
 
@@ -156,7 +156,7 @@ in asyncio.run(...), or make the command synchronous.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### cw.egress.iterable_egress(result, , out=None, err=None)
+### cw.egress.iterable_egress(result, `*`, out=None, err=None)
 
 `cw.MODERN`’s egress: the `Iterable` protocol instead of argh’s whitelist.
 
@@ -180,7 +180,7 @@ A `map`, a `set`, a `dict_keys` – anything iterable that is not a `str`,
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.egress.json_egress(result, , out=None, err=None, indent=2, dumps=None, passthrough=())
+### cw.egress.json_egress(result, `*`, out=None, err=None, indent=2, dumps=None, passthrough=())
 
 One JSON document, for a command whose result is data rather than lines.
 
@@ -224,7 +224,7 @@ not know is rendered with `str` rather than raising – which is what
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### cw.egress.write_lines(lines, , , out=None, flush=True)
+### cw.egress.write_lines(lines, `/`, `*`, out=None, flush=True)
 
 Write `str(line) + '\n'` for each item, **lazily**.
 

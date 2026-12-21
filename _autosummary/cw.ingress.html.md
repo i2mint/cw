@@ -75,7 +75,7 @@ of glue that a reader has to diff against the dispatch call to see is dead.
 | [`mk_ingress`](#cw.ingress.mk_ingress)(func, /, \*[, codecs])   | Build `{param_name: value} -> (args, kwargs)` for one function.   |
 |--------------------------------------------------------------------------------------|-------------------------------------------------------------------|
 
-### cw.ingress.mk_ingress(func, , , codecs=None)
+### cw.ingress.mk_ingress(func, `/`, `*`, codecs=None)
 
 Build `{param_name: value} -> (args, kwargs)` for one function.
 

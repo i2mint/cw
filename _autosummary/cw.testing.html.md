@@ -165,7 +165,7 @@ mechanism works where it matters and looks awkward only here.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### cw.testing.characterize(prog, cases, , out_path=None, env=None, cwd=None, timeout=30, note=None, warn_on_local_paths=True)
+### cw.testing.characterize(prog, cases, `*`, out_path=None, env=None, cwd=None, timeout=30, note=None, warn_on_local_paths=True)
 
 Record a real console script’s behaviour against `cases`, as a golden.
 
@@ -192,7 +192,7 @@ Record a real console script’s behaviour against `cases`, as a golden.
 Do this **before** the migration, and commit the result. That is the entire method:
 everything else in this module compares against what you recorded here.
 
-### cw.testing.compare_case(recorded, fresh, , strict_help=False)
+### cw.testing.compare_case(recorded, fresh, `*`, strict_help=False)
 
 The empty string if `fresh` matches `recorded`, else a readable diff.
 
@@ -231,7 +231,7 @@ version-dependent rendering is forgiven, and it is forgiven on both sides (see
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cw.testing.diff_help(golden, , prog=None, timeout=30, env=None, cwd=None)
+### cw.testing.diff_help(golden, `*`, prog=None, timeout=30, env=None, cwd=None)
 
 The advisory tier-3 diff: how every `--help` body changed. Never asserted.
 
@@ -259,7 +259,7 @@ ValueError: not a cw golden (no 'cw_golden' key): a dict
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### cw.testing.local_path_hits(text, , home='~')
+### cw.testing.local_path_hits(text, `*`, home='~')
 
 Which markers of the recording machine’s filesystem does `text` carry?
 
@@ -342,7 +342,7 @@ fact worth asserting too:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### cw.testing.parity(goldens_dir=None, , out=None, verbose=False)
+### cw.testing.parity(goldens_dir=None, `*`, out=None, verbose=False)
 
 Replay the committed argh-recorded goldens through cw. Exit code, not an exception.
 
@@ -421,7 +421,7 @@ a corpus must have a form that never reaches it.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### cw.testing.replay(golden, , prog=None, env=None, cwd=None, expect_diff=(), timeout=30, strict_help=False)
+### cw.testing.replay(golden, `*`, prog=None, env=None, cwd=None, expect_diff=(), timeout=30, strict_help=False)
 
 Re-run a golden’s cases and report, per case, whether the behaviour survived.
 

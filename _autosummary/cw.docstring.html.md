@@ -44,7 +44,7 @@ Section headers that open a parameter list.
 
 What the help column says for a parameter whose default is `None` or empty.
 
-### cw.docstring.documented_help(text, default=cw.MISSING, , flag=False)
+### cw.docstring.documented_help(text, default=cw.MISSING, `*`, flag=False)
 
 The help-column string for one documented parameter.
 

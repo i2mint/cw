@@ -126,7 +126,7 @@ Seam 1: `(Parameter, hint) -> add_argument kwargs | callable | None`.
 
 Give every argument the help string `'%(default)s'`.
 
-#### egress(, out=None, err=None)
+#### egress(`*`, out=None, err=None)
 
 Seam 2: `(result, *, out, err) -> exit code`.
 

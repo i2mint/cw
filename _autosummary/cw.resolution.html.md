@@ -225,7 +225,7 @@ True
 <function JSONDecoder.decode at ...>
 ```
 
-### cw.resolution.resolve_object(obj, , object_map, expected_type=None, error_message=None)
+### cw.resolution.resolve_object(obj, `*`, object_map, expected_type=None, error_message=None)
 
 Resolves an object by either returning it directly if it’s of the correct type,
 or looking it up in a mapping if it’s a string.
