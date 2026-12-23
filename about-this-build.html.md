@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-21 09:27 UTC** from commit 07c8450 on branch master, for **cw 0.1.18** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:01 UTC** from commit 855c26f on branch master, for **cw 0.1.19** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.18) is behind the latest release on PyPI (0.1.19): `pip install cw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 07c8450b27d9e197888abb57bf35cd11bdbb7285 |
+| Commit              | 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/cw                                                                     |
-| Run          | 50769515954                                                                   |
+| Run          | 51362345919                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 07c8450b27d9e197888abb57bf35cd11bdbb7285 (in the history of the built commit) |
+| Event commit | 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.19, newer than the documented version (0.1.18).
+Latest release: 0.1.19, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout 07c8450b27d9e197888abb57bf35cd11bdbb7285
+git checkout 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

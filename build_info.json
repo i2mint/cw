@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-21T09:27:01Z",
+  "built_at": "2026-12-23T15:01:11Z",
   "package": {
     "name": "cw",
-    "version": "0.1.18",
+    "version": "0.1.19",
     "display_name": "cw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "07c8450b27d9e197888abb57bf35cd11bdbb7285",
-    "short_commit": "07c8450",
+    "commit": "855c26fc6f6df47d32a6828ff618b0b9bb4c49c2",
+    "short_commit": "855c26f",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/cw",
-    "commit_url": "https://github.com/i2mint/cw/commit/07c8450b27d9e197888abb57bf35cd11bdbb7285",
+    "commit_url": "https://github.com/i2mint/cw/commit/855c26fc6f6df47d32a6828ff618b0b9bb4c49c2",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/cw",
-    "sha": "07c8450b27d9e197888abb57bf35cd11bdbb7285",
+    "sha": "855c26fc6f6df47d32a6828ff618b0b9bb4c49c2",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "50769515954",
-    "run_url": "https://github.com/i2mint/cw/actions/runs/50769515954",
+    "run_id": "51362345919",
+    "run_url": "https://github.com/i2mint/cw/actions/runs/51362345919",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.1.19",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout 07c8450b27d9e197888abb57bf35cd11bdbb7285\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.1.18) is behind the latest release on PyPI (0.1.19): `pip install cw` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

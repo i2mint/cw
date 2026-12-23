@@ -20,7 +20,7 @@
 - [cw.resolution](_autosummary/cw.resolution.html.md): Function resolution utilities for CLI parameterization.
 - [cw.testing](_autosummary/cw.testing.html.md): Record a CLI’s behaviour before a migration and assert it after.
 - [For AI agents](ai-agents.html.md): cw ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 09:27 UTC from commit 07c8450 on branch master, for cw 0....
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 15:01 UTC from commit 855c26f on branch master, for cw 0....
 
 ## Optional
 
