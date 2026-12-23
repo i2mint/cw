@@ -855,3 +855,24 @@ def test_args_parser_edge_cases():
     assert documented_help("w", Weird()) == "w (default: %(default)s)"
     nested = "Example:\n    Args:\n        x: not ours.\n"
     assert split_args_section(nested) == (nested, {})
+
+
+_BAR_OPTIONAL_SRC = """
+from __future__ import annotations
+
+def f(*, label: str | None = None, n: int | None = None):
+    return label
+"""
+
+
+def test_bar_optional_text_hint_is_not_reported_as_lost():
+    import cw
+
+    namespace: dict = {}
+    exec(compile(_BAR_OPTIONAL_SRC, "<bar_mod>", "exec"), namespace)
+    convention = dataclasses.replace(cw.ARGH, hints_when_declared=True)
+    with pytest.warns(cw.UnresolvedHintWarning) as record:
+        cw.mk_parser([namespace["f"]], convention=convention)
+    (warning,) = record
+    lost = str(warning.message).split("annotation of")[1].split(" is a string")[0]
+    assert lost.strip() == "n"
