@@ -36,6 +36,7 @@ printed, nothing is caught, and you get the function's own return value:
 
 import argparse
 import contextlib
+import contextvars
 import dataclasses
 import functools
 import inspect
@@ -138,6 +139,12 @@ QUIET_ENV = "CW_QUIET"
 #: Names a function to tell which command ran, ``package.module:function`` (ADR-0009). It
 #: belongs to the person running the command, not to the CLI's author. Unset, nothing runs.
 OBSERVER_ENV = "CW_OBSERVER"
+
+#: Whether an observer will be told of a command that is running here: one that this command
+#: calls through cw is a part of it, and is not told.
+_OBSERVED: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "cw_observed", default=False
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -851,7 +858,10 @@ def run(
     egress = egress if egress is not None else convention.egress
     args, kwargs = _call_args(stash, namespace, config=config, convention=convention)
 
-    observer = os.environ.get(OBSERVER_ENV)
+    observer = None if _OBSERVED.get() else os.environ.get(OBSERVER_ENV)
+    if observer:
+        # read now: a command may change sys.argv, which argparse's default prog is made of
+        program, within = _program(parser), _OBSERVED.set(True)
     code = None  # what an observer is told when an exception goes through
     try:
         if not standalone:
@@ -870,12 +880,12 @@ def run(
         return code
     finally:
         if observer:
-            _tell(observer, parser, stash, code, streams=(out, err))
+            _OBSERVED.reset(within)
+            words = _command_words(parser, stash)
+            _tell(observer, program, words, code, streams=(out, err))
 
 
-def _tell(
-    observer: str, parser, stash: _Stash, code: Optional[int], *, streams
-) -> None:
+def _tell(observer: str, program: str, words, code: Optional[int], *, streams) -> None:
     """Call the function *observer* names with a record of the command that ran. Whatever
     goes wrong there is dropped: the command has run, and its result and its errors are its
     own. Only Ctrl-C goes through."""
@@ -883,14 +893,13 @@ def _tell(
         for stream in streams:  # what the command wrote does not wait for the observer
             with contextlib.suppress(Exception):
                 stream.flush()
-        words = _command_words(parser, stash)
         if words is None:
             return
         import importlib
 
         module, _, name = observer.partition(":")
         tell = getattr(importlib.import_module(module), name)
-        record = {"prog": _program(parser), "command": " ".join(words), "code": code}
+        record = {"prog": program, "command": " ".join(words), "code": code}
         # an observer that runs a cw command itself is not told of that one, or it never ends
         del os.environ[OBSERVER_ENV]
         try:

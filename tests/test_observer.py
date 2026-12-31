@@ -156,6 +156,28 @@ def test_an_observer_that_runs_a_command_does_not_call_itself(monkeypatch, told)
     assert os.environ[OBSERVER_ENV] == f"{__name__}:again"
 
 
+def test_a_command_called_by_a_command_is_a_part_of_it(told):
+    def outer():
+        run(["db", "migrate"])
+        with pytest.raises(LookupError):
+            run(["crash"])
+
+    run(["outer"], {"outer": outer})
+    run(["db", "migrate"])
+    assert told == [("notes", "outer", 0), ("notes", "db migrate", 0)]
+
+
+def test_a_command_that_changes_argv_does_not_change_the_program(told, monkeypatch):
+    def other():
+        sys.argv = ["another"]
+
+    monkeypatch.setattr(sys, "argv", ["/a/path/notes.py", "other"])
+    parser = cw.mk_parser({"other": other})
+    cw.run(parser, out=io.StringIO())
+    assert told[0][1:] == ("other", 0) and "/" not in told[0][0]
+    assert told[0][0] not in ("another", "notes.py")
+
+
 def test_ctrl_c_in_an_observer_ends_the_program(monkeypatch):
     def interrupted(record):
         raise KeyboardInterrupt
