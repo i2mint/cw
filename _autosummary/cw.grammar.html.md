@@ -9,8 +9,8 @@ signature-to-`argparse` inference exactly, footguns included, because a CLI that
 argh arrives at its grammar through two uncoordinated code paths – an annotation guesser
 (`TypingHintArgSpecGuesser`) and a default-value guesser
 (`guess_extra_parser_add_argument_spec_kwargs`) – which collide on `bool` and are
-reconciled by two copy-pasted hand-patches. Here they are \*\*one function with one
-precedence order\*\*: [`specs_for_function()`](#cw.grammar.specs_for_function).
+reconciled by two copy-pasted hand-patches. Here they are **one function with one
+precedence order**: [`specs_for_function()`](#cw.grammar.specs_for_function).
 
 Three things this module deliberately does *not* do:
 

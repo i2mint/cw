@@ -284,6 +284,9 @@ even when the build and the run are two calls:
 '0\n1\n'
 ```
 
+Where the environment variable `OBSERVER_ENV` names a function, it is told the
+program, the command and the exit code once the command has ended (ADR-0009).
+
 An expected failure is one line and an exit code; an unexpected one keeps its
 traceback, because a bug deserves one:
 

@@ -1,4 +1,4 @@
-> built 2026-12-23 15:01 UTC from 855c26f (master) · cw 0.1.19. Details: build_info.json
+> built 2026-12-31 15:31 UTC from b34ffde (master) · cw 0.1.20. Details: build_info.json
 
 # index.html.md
 
@@ -363,6 +363,8 @@ pip install 'cw[completion]'
 ```
 
 then put `# PYTHON_ARGCOMPLETE_OK` at the top of your console script. `cw.run` calls `argcomplete` for you when it is installed, and does nothing when it is not.
+
+**Knowing which commands get used** is the choice of whoever runs them, not of the CLI: set `CW_OBSERVER=package.module:function`, and after each command of any cw CLI that function is called with `{"prog": "notes", "command": "db migrate", "code": 0}` (the code is `None` when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. Unset, which is the default, nothing is imported or called ([ADR-0009](https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md)).
 
 ## Migrating from `argh`
 
@@ -1703,6 +1705,9 @@ even when the build and the run are two calls:
 '0\n1\n'
 ```
 
+Where the environment variable `OBSERVER_ENV` names a function, it is told the
+program, the command and the exit code once the command has ended (ADR-0009).
+
 An expected failure is one line and an exit code; an unexpected one keeps its
 traceback, because a bug deserves one:
 
@@ -2592,6 +2597,9 @@ even when the build and the run are two calls:
 >>> out.getvalue()
 '0\n1\n'
 ```
+
+Where the environment variable `OBSERVER_ENV` names a function, it is told the
+program, the command and the exit code once the command has ended (ADR-0009).
 
 An expected failure is one line and an exit code; an unexpected one keeps its
 traceback, because a bug deserves one:
@@ -3675,8 +3683,8 @@ signature-to-`argparse` inference exactly, footguns included, because a CLI that
 argh arrives at its grammar through two uncoordinated code paths – an annotation guesser
 (`TypingHintArgSpecGuesser`) and a default-value guesser
 (`guess_extra_parser_add_argument_spec_kwargs`) – which collide on `bool` and are
-reconciled by two copy-pasted hand-patches. Here they are \*\*one function with one
-precedence order\*\*: [`specs_for_function()`](_autosummary/cw.grammar.html.md#cw.grammar.specs_for_function).
+reconciled by two copy-pasted hand-patches. Here they are **one function with one
+precedence order**: [`specs_for_function()`](_autosummary/cw.grammar.html.md#cw.grammar.specs_for_function).
 
 Three things this module deliberately does *not* do:
 
@@ -5160,16 +5168,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:01 UTC** from commit 855c26f on branch master, for **cw 0.1.19** (from pyproject.toml).
+This documentation was built on **2026-12-31 15:31 UTC** from commit b34ffde on branch master, for **cw 0.1.20** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.20) is behind the latest release on PyPI (0.1.21): `pip install cw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2 |
+| Commit              | b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -5180,15 +5190,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/cw                                                                     |
-| Run          | 51362345919                                                                   |
+| Run          | 52990819031                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2 (in the history of the built commit) |
+| Event commit | b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -5207,14 +5217,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.19, the same as the documented version.
+Latest release: 0.1.21, newer than the documented version (0.1.20).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2
-pip install "epythet==0.2.26"
+git checkout b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

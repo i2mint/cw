@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:01:11Z",
+  "built_at": "2026-12-31T15:31:19Z",
   "package": {
     "name": "cw",
-    "version": "0.1.19",
+    "version": "0.1.20",
     "display_name": "cw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "855c26fc6f6df47d32a6828ff618b0b9bb4c49c2",
-    "short_commit": "855c26f",
+    "commit": "b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a",
+    "short_commit": "b34ffde",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/cw",
-    "commit_url": "https://github.com/i2mint/cw/commit/855c26fc6f6df47d32a6828ff618b0b9bb4c49c2",
+    "commit_url": "https://github.com/i2mint/cw/commit/b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/cw",
-    "sha": "855c26fc6f6df47d32a6828ff618b0b9bb4c49c2",
+    "sha": "b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51362345919",
-    "run_url": "https://github.com/i2mint/cw/actions/runs/51362345919",
+    "run_id": "52990819031",
+    "run_url": "https://github.com/i2mint/cw/actions/runs/52990819031",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.19",
-    "relation": "same",
+    "latest": "0.1.21",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout 855c26fc6f6df47d32a6828ff618b0b9bb4c49c2\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/cw && cd cw\ngit checkout b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.1.20) is behind the latest release on PyPI (0.1.21): `pip install cw` gives newer code than these docs describe."
+    ]
   }
 }
