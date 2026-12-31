@@ -2,7 +2,11 @@
 change what the command does."""
 
 import argparse
+import asyncio
 import io
+import os
+import subprocess
+import sys
 
 import pytest
 
@@ -12,16 +16,26 @@ from cw.cli import OBSERVER_ENV
 TOLD = []
 
 
-def note(*args):
-    TOLD.append(args)
+def note(record):
+    TOLD.append((record["prog"], record["command"], record["code"]))
 
 
-def fail(*args):
+def fail(*args, **kwargs):
     raise RuntimeError("the observer is broken")
 
 
 def leave(*args):
     raise SystemExit(9)
+
+
+def cancel(*args):
+    raise asyncio.CancelledError
+
+
+def again(record):
+    """An observer that runs a cw command itself."""
+    note(record)
+    run(["db", "migrate"])
 
 
 @pytest.fixture(autouse=True)
@@ -106,6 +120,7 @@ def test_what_is_no_command_is_not_told(told, argv):
     [
         f"{__name__}:fail",
         f"{__name__}:leave",
+        f"{__name__}:cancel",
         f"{__name__}:absent",
         "no_such_module:f",
         "x",
@@ -132,3 +147,108 @@ def test_unset_nothing_is_imported_or_called(monkeypatch, told, value):
     monkeypatch.setattr("cw.cli._tell", fail)
     assert run(["share", "x"]) == 0
     assert told == []
+
+
+def test_an_observer_that_runs_a_command_does_not_call_itself(monkeypatch, told):
+    monkeypatch.setenv(OBSERVER_ENV, f"{__name__}:again")
+    run(["share", "x"])
+    assert told == [("notes", "share", 0)]
+    assert os.environ[OBSERVER_ENV] == f"{__name__}:again"
+
+
+def test_ctrl_c_in_an_observer_ends_the_program(monkeypatch):
+    def interrupted(record):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(f"{__name__}.note", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run(["share", "x"])
+
+
+def test_the_output_is_flushed_before_the_observer_runs(monkeypatch):
+    class Out(io.StringIO):
+        flushed = False
+
+        def flush(self):
+            self.flushed = True
+
+    out = Out()
+    seen = []
+    monkeypatch.setattr(f"{__name__}.note", lambda record: seen.append(out.flushed))
+    run(["share", "x"], out=out)
+    assert seen == [True]
+
+
+# --------------------------------------------------------- names, whatever the prog says
+
+
+def _with_a_positional(parser):
+    parser.add_argument("vault")
+
+
+def _with_a_usage(parser):
+    parser.usage = "%(prog)s [options] <command>"
+
+
+def _renamed_later(parser):
+    parser.prog = "desk"
+
+
+@pytest.mark.parametrize(
+    "change, argv, prog",
+    [
+        (_with_a_positional, ["my-vault", "share", "x"], "notes"),
+        (_with_a_usage, ["share", "x"], "notes"),
+    ],
+)
+def test_the_words_do_not_come_from_a_prog(told, change, argv, prog):
+    parser = argparse.ArgumentParser(prog="notes")
+    change(parser)
+    cw.add_commands(parser, [share])
+    cw.run(parser, argv, out=io.StringIO())
+    assert told == [(prog, "share", 0)]
+
+
+def test_a_parser_renamed_after_it_was_built(told):
+    parser = cw.mk_parser({"share": share, "db": [migrate]}, prog="notes")
+    _renamed_later(parser)
+    cw.run(parser, ["db", "migrate"], out=io.StringIO())
+    assert told == [("desk", "db migrate", 0)]
+
+
+def test_a_group_with_a_prog_of_its_own(told):
+    parser = argparse.ArgumentParser(prog="notes")
+    cw.add_commands(
+        parser, [migrate], group_name="db", group_kwargs={"prog": "notes-admin"}
+    )
+    cw.run(parser, ["db", "migrate"], out=io.StringIO())
+    assert told == [("notes", "db migrate", 0)]
+
+
+APP = """
+import sys
+sys.path.insert(0, {tests!r})
+import cw, test_observer
+def share(title): return title
+cw.dispatch({{"share": share}})
+print(test_observer.TOLD)
+"""
+
+
+@pytest.mark.parametrize("as_module", [False, True])
+def test_a_program_without_a_prog_gives_no_path(tmp_path, as_module):
+    package = tmp_path / "secret-folder" / "diary"
+    package.mkdir(parents=True)
+    tests = os.path.dirname(__file__)
+    (package / "__main__.py").write_text(APP.format(tests=tests))
+    (package / "app.py").write_text(APP.format(tests=tests))
+    how = ["-m", "diary"] if as_module else [str(package / "app.py")]
+    done = subprocess.run(
+        [sys.executable, *how, "share", "x"],
+        capture_output=True,
+        text=True,
+        cwd=package.parent,
+        env={**os.environ, OBSERVER_ENV: "test_observer:note"},
+    )
+    name = "diary" if as_module else "app"
+    assert done.stdout.splitlines() == ["x", f"[('{name}', 'share', 0)]"], done.stderr

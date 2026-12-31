@@ -155,8 +155,6 @@ class _Stash:
     #: ``{argparse dest: python parameter name}``, for the hyphenated positionals argh
     #: registers under a name no Python call can use. Empty for every other argument.
     renames: Mapping[str, str] = dataclasses.field(default_factory=dict)
-    #: The ``prog`` of the parser this was left on, which ends with the command's own words.
-    prog: str = ""
 
 
 # --------------------------------------------------------------------------------------
@@ -353,7 +351,6 @@ def set_default_command(
             ingress=mk_ingress(func, codecs=codecs),
             config=config,
             renames=renames,
-            prog=parser.prog,
         ),
     )
     return parser
@@ -854,47 +851,85 @@ def run(
     egress = egress if egress is not None else convention.egress
     args, kwargs = _call_args(stash, namespace, config=config, convention=convention)
 
-    def call():
+    observer = os.environ.get(OBSERVER_ENV)
+    code = None  # what an observer is told when an exception goes through
+    try:
         if not standalone:
-            return stash.func(*args, **kwargs)
+            result = stash.func(*args, **kwargs)
+            code = 0
+            return result
         try:
             result = stash.func(*args, **kwargs)
             guard_no_coroutine(result)
-            return egress(result, out=out, err=err)
+            code = egress(result, out=out, err=err)
         except CommandError as exc:
             err.write(f"{type(exc).__name__}: {exc}\n")
-            return exc.code
+            code = exc.code
         except SystemExit as exc:
-            return _exit_code(exc, err)
-
-    observer = os.environ.get(OBSERVER_ENV)
-    if not observer:
-        return call()
-    code = None  # what an observer is told when an exception went through
-    try:
-        result = call()
-        code = result if standalone else 0
-        return result
+            code = _exit_code(exc, err)
+        return code
     finally:
-        _tell(observer, parser.prog, _command_words(parser, stash), code)
+        if observer:
+            _tell(observer, parser, stash, code, streams=(out, err))
 
 
-def _command_words(parser: argparse.ArgumentParser, stash: _Stash) -> str:
-    """The command that ran, as the CLI spells it (``"db migrate"``); ``""`` for a parser
-    that is itself the command. Never anything the person typed beside it."""
-    return stash.prog.removeprefix(parser.prog).strip()
-
-
-def _tell(observer: str, prog: str, command: str, code: Optional[int]) -> None:
-    """Call the function *observer* names with the command that ran. Whatever goes wrong
-    there is dropped: the command has run, and its result and its errors are its own."""
+def _tell(
+    observer: str, parser, stash: _Stash, code: Optional[int], *, streams
+) -> None:
+    """Call the function *observer* names with a record of the command that ran. Whatever
+    goes wrong there is dropped: the command has run, and its result and its errors are its
+    own. Only Ctrl-C goes through."""
     try:
+        for stream in streams:  # what the command wrote does not wait for the observer
+            with contextlib.suppress(Exception):
+                stream.flush()
+        words = _command_words(parser, stash)
+        if words is None:
+            return
         import importlib
 
         module, _, name = observer.partition(":")
-        getattr(importlib.import_module(module), name)(prog, command, code)
-    except (Exception, SystemExit):
+        tell = getattr(importlib.import_module(module), name)
+        record = {"prog": _program(parser), "command": " ".join(words), "code": code}
+        # an observer that runs a cw command itself is not told of that one, or it never ends
+        del os.environ[OBSERVER_ENV]
+        try:
+            tell(record)
+        finally:
+            os.environ[OBSERVER_ENV] = observer
+    except KeyboardInterrupt:
+        raise
+    except BaseException:
         pass
+
+
+def _command_words(
+    parser: argparse.ArgumentParser, stash: _Stash
+) -> Optional[tuple[str, ...]]:
+    """The way from *parser* to the command that holds *stash*, by the names the parsers are
+    registered under: ``("db", "migrate")``, ``()`` for a parser that is itself the command,
+    ``None`` when it is not there. Read from the tree and not from a ``prog``, which can hold
+    usage text, a positional's name or a rename."""
+    if parser.get_default(RESERVED_DEST) is stash:
+        return ()
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for name, child in action.choices.items():
+                rest = _command_words(child, stash)
+                if rest is not None:
+                    return (name, *rest)
+    return None
+
+
+def _program(parser: argparse.ArgumentParser) -> str:
+    """The program's name: the parser's ``prog`` when its author gave one. argparse's own
+    default is made of what was typed (a script's file name, or on Python 3.14 the interpreter
+    and a path), so the module run with ``-m``, else the script's bare name, stands for it."""
+    if parser.prog != argparse.ArgumentParser(add_help=False).prog:
+        return parser.prog
+    spec = getattr(sys.modules.get("__main__"), "__spec__", None)
+    module = spec.name.removesuffix("__main__").rstrip(".") if spec else ""
+    return module or os.path.splitext(os.path.basename(sys.argv[0]))[0]
 
 
 def _call_args(stash: _Stash, namespace, *, config, convention) -> tuple:

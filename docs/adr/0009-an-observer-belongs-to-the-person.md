@@ -11,16 +11,18 @@ Somebody who has many CLIs wants to know which commands get used: which to keep 
 
 ## Decision
 
-1. **The environment variable `CW_OBSERVER` names a function, `package.module:function`.** After a command has ended, `run` calls it with three positional arguments: the program (the root parser's `prog`), the command's own words (`"db migrate"`, `""` when the parser is itself the command), and the exit code, or `None` when an exception went through.
+1. **The environment variable `CW_OBSERVER` names a function, `package.module:function`.** After a command has ended, `run` calls it with one mapping: `prog` (the program), `command` (its own words, `"db migrate"`, or `""` when the parser is itself the command) and `code` (the exit code, or `None` when an exception went through). One mapping, so that a later key breaks no observer.
 2. **It is not a fourth seam.** The three seams are what a CLI's author decides about its grammar and its output. This one is decided by whoever runs the command, like `CW_QUIET` and like shell completion, so there is no `observer=` keyword.
-3. **It is told names, never values.** Both words come from the parser, not from `argv`. A help page, a usage error and a bare group are not commands that ran, and are not told.
-4. **It cannot change the command.** It is called last. What it raises is dropped, `SystemExit` included, and a missing module is treated the same way. Ctrl-C still ends the program.
+3. **It is handed names, never values.** `command` is the way through the parsers, by the names they are registered under. `prog` is what the CLI's author gave; without one, the module run with `-m` or the script's bare name, never the path typed. A help page, a usage error and a bare group are not commands that ran, and are not told.
+4. **What it raises changes nothing.** It is called last, after the command's output is flushed, and anything it raises but Ctrl-C is dropped. A missing module is treated the same way. While it runs the variable is unset, so an observer that runs a cw command does not call itself.
 5. **Unset, it costs one environment lookup.** cw records nothing and names no recorder.
 
 ## Consequences
 
 - An observer that is misspelled does nothing and says nothing. That is the price of point 4, so a recorder should offer its own check.
 - The observer runs in the command's process, so its time is added to the command's. Keeping it small is the observer's job.
+- It is code in the command's own process. One that hangs or calls `os._exit` still harms the command, and one that looks can find `sys.argv` and an exception on its way through. It is the person's own code, chosen by them; cw only promises not to hand these over.
+- With `standalone=False` it is told when the function returns, so a generator is told before its body has run.
 - The variable names code to import. Whoever can set a process's environment can already run code in it (`PYTHONPATH`, `PYTHONSTARTUP`), so this opens nothing new.
 
 ## Alternatives considered
