@@ -17,5 +17,5 @@ import pytest
 def _quiet_run():
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("CW_COMPAT_QUIET", "1")
-        patch.setenv("CW_OBSERVER", "")
+        patch.setenv("CW_OBSERVER", ":")
         yield

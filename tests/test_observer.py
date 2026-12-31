@@ -398,9 +398,10 @@ def test_the_file_is_in_the_home_folder(tmp_path):
 
 
 def test_a_relative_folder_is_not_one_of_the_persons(tmp_path):
-    a_file(tmp_path / "conf")
+    a_file(tmp_path / "conf", "notes no.such:thing\n")
+    a_file(tmp_path / "home" / ".config")
     done = program(tmp_path, home=tmp_path / "home", XDG_CONFIG_HOME="conf")
-    assert done.stdout.split() == ["hello"], done.stderr
+    assert done.stdout.split() == ["hello", "TOLD", "notes"], done.stderr
 
 
 def test_without_a_home_the_current_folder_is_not_read(tmp_path, monkeypatch):
@@ -441,20 +442,49 @@ def test_two_that_end_at_once_leave_the_variable_as_it_was(told, monkeypatch, be
         monkeypatch.delenv(OBSERVER_ENV)
     else:
         monkeypatch.setenv(OBSERVER_ENV, before)
-    first, second = threading.Event(), threading.Event()
+    first, second, seen = threading.Event(), threading.Event(), []
 
     def tell(mine, other):
         with _nobody_is_told():
             mine.set()
-            assert other.wait(5)
-            assert os.environ[OBSERVER_ENV] == ":"
+            other.wait(5)
+            seen.append(os.environ[OBSERVER_ENV])
 
     threads = [
         threading.Thread(target=tell, args=pair)
         for pair in ((first, second), (second, first))
     ]
     [t.start() for t in threads], [t.join() for t in threads]
-    assert os.environ.get(OBSERVER_ENV) == before
+    assert os.environ.get(OBSERVER_ENV) == before and seen == [":", ":"]
+
+
+def test_the_first_that_ends_does_not_put_the_variable_back(monkeypatch):
+    monkeypatch.setenv(OBSERVER_ENV, "")
+    first, second = _nobody_is_told(), _nobody_is_told()
+    first.__enter__(), second.__enter__()
+    first.__exit__(None, None, None)
+    assert os.environ[OBSERVER_ENV] == ":"
+    second.__exit__(None, None, None)
+    assert os.environ[OBSERVER_ENV] == ""
+
+
+def test_a_command_in_a_signals_handler_does_not_wait_for_ever(tmp_path):
+    (tmp_path / "held.py").write_text(
+        "import cw, cw.cli\n"
+        "def share(): return 'ok'\n"
+        "with cw.cli._TELLING: cw.dispatch(share, [], prog='notes')\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "held.py"], capture_output=True, text=True, timeout=20, cwd=tmp_path,
+        env=os.environ | {"CW_OBSERVER": "builtins:print"},
+    )  # fmt: skip
+    assert done.stdout.startswith("ok"), done.stderr
+
+
+def test_a_line_that_names_no_function_leaves_the_star(told, listed):
+    listed(f"* {__name__}:note\nnotes = {__name__}:fail\n")
+    run(["share", "x"])
+    assert told == [("notes", "share", 0)]
 
 
 def test_what_an_observer_starts_is_told_to_nobody(tmp_path):

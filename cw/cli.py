@@ -44,7 +44,7 @@ import os
 import stat
 import sys
 import warnings
-from _thread import allocate_lock  # threading would cost every command its import
+from _thread import RLock  # threading would cost every command its import
 from collections.abc import Mapping
 from typing import Any, Callable, Optional, TextIO
 
@@ -150,7 +150,7 @@ _NOBODY = ":"
 _MAX_OBSERVERS = 64 * 1024
 
 #: How many observers are running now, in all threads, and what the variable held before.
-_TELLING, _telling, _named_before = allocate_lock(), 0, None
+_TELLING, _telling, _named_before = RLock(), 0, None
 
 #: Whether a cw command is running here, told of or not: one that it calls through cw is a
 #: part of it, and is not told.
@@ -905,7 +905,8 @@ def observers(path: Optional[str] = None) -> dict[str, str]:
 
         notes  package.module:function
 
-    What follows the function is ignored, so that a later cw can give it a meaning. Of two
+    A line whose second word names no function (``module:function``) is passed over. What
+    follows the function is ignored, so that a later cw can give it a meaning. Of two
     lines for one program the last holds. A name with a space in it cannot be listed.
 
     What is no small regular file that can be read says nothing, and is not waited for.
@@ -926,7 +927,7 @@ def observers(path: Optional[str] = None) -> dict[str, str]:
     except Exception:  # whatever it is, the command runs
         return {}
     lines = [line.partition("#")[0].split() for line in text.splitlines()]
-    return {line[0]: line[1] for line in lines if len(line) >= 2}
+    return {line[0]: line[1] for line in lines if len(line) >= 2 and ":" in line[1]}
 
 
 def _observer(parser: argparse.ArgumentParser) -> tuple[Optional[str], Optional[str]]:
@@ -975,20 +976,21 @@ def _nobody_is_told():
     that one, or it never ends. The environment belongs to all threads, so the first observer
     to begin changes the variable and the last one to end puts it back."""
     global _telling, _named_before
+    # in this order a signal's handler that runs a command, at any point, changes nothing
     with _TELLING:
-        if not _telling:
+        _telling += 1
+        if _telling == 1:
             _named_before = os.environ.get(OBSERVER_ENV)
             os.environ[OBSERVER_ENV] = _NOBODY
-        _telling += 1
     try:
         yield
     finally:
         with _TELLING:
-            _telling -= 1
-            if not _telling and _named_before is None:
+            if _telling == 1 and _named_before is None:
                 os.environ.pop(OBSERVER_ENV, None)
-            elif not _telling:
+            elif _telling == 1:
                 os.environ[OBSERVER_ENV] = _named_before
+            _telling -= 1
 
 
 def _command_words(
