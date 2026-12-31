@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=17aaaefc"></script>
+    <script src="../_static/documentation_options.js?v=b3d22ae5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.20" />
+  <meta name="docsearch:version" content="0.1.21" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -706,8 +706,9 @@ even when the build and the run are two calls:</p>
 <span class="go">'0\n1\n'</span>
 </pre></div>
 </div>
-<p>Where the environment variable <code class="xref py py-data docutils literal notranslate"><span class="pre">OBSERVER_ENV</span></code> names a function, it is told the
-program, the command and the exit code once the command has ended (ADR-0009).</p>
+<p>Where the environment variable <code class="xref py py-data docutils literal notranslate"><span class="pre">OBSERVER_ENV</span></code>, or the person’s own file
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">observers()</span></code>), names a function, it is told the program, the command and the exit
+code once the command has ended (ADR-0009).</p>
 <p>An expected failure is one line and an exit code; an unexpected one keeps its
 traceback, because a bug deserves one:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">err</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()</span>

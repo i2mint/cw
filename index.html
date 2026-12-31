@@ -44,7 +44,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="_static/documentation_options.js?v=17aaaefc"></script>
+    <script src="_static/documentation_options.js?v=b3d22ae5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.20" />
+  <meta name="docsearch:version" content="0.1.21" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -661,7 +661,7 @@
 </pre></div>
 </div>
 <p>then put <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">PYTHON_ARGCOMPLETE_OK</span></code> at the top of your console script. <code class="docutils literal notranslate"><span class="pre">cw.run</span></code> calls <code class="docutils literal notranslate"><span class="pre">argcomplete</span></code> for you when it is installed, and does nothing when it is not.</p>
-<p><strong>Knowing which commands get used</strong> is the choice of whoever runs them, not of the CLI: set <code class="docutils literal notranslate"><span class="pre">CW_OBSERVER=package.module:function</span></code>, and after each command of any cw CLI that function is called with <code class="docutils literal notranslate"><span class="pre">{&quot;prog&quot;:</span> <span class="pre">&quot;notes&quot;,</span> <span class="pre">&quot;command&quot;:</span> <span class="pre">&quot;db</span> <span class="pre">migrate&quot;,</span> <span class="pre">&quot;code&quot;:</span> <span class="pre">0}</span></code> (the code is <code class="docutils literal notranslate"><span class="pre">None</span></code> when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. Unset, which is the default, nothing is imported or called (<a class="reference external" href="https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md">ADR-0009</a>).</p>
+<p><strong>Knowing which commands get used</strong> is the choice of whoever runs them, not of the CLI: put a line <code class="docutils literal notranslate"><span class="pre">notes</span>&#160; <span class="pre">package.module:function</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.config/cw/observers</span></code>, or <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/cw/observers</span></code> where that is set (<code class="docutils literal notranslate"><span class="pre">*</span></code> for every program), or set <code class="docutils literal notranslate"><span class="pre">CW_OBSERVER=package.module:function</span></code> for all of them, and after each command that function is called with <code class="docutils literal notranslate"><span class="pre">{&quot;prog&quot;:</span> <span class="pre">&quot;notes&quot;,</span> <span class="pre">&quot;command&quot;:</span> <span class="pre">&quot;db</span> <span class="pre">migrate&quot;,</span> <span class="pre">&quot;code&quot;:</span> <span class="pre">0}</span></code> (the code is <code class="docutils literal notranslate"><span class="pre">None</span></code> when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. With neither, which is the default, nothing is imported or called; <code class="docutils literal notranslate"><span class="pre">CW_OBSERVER=:</span></code> switches the file off (<a class="reference external" href="https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md">ADR-0009</a>).</p>
 </section>
 </section>
 <section id="migrating-from-argh">
@@ -846,7 +846,7 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'cw[d
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-31 15:31 UTC from <a href="https://github.com/i2mint/cw/commit/b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a">b34ffde</a> (master) · cw 0.1.20 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-31 19:41 UTC from <a href="https://github.com/i2mint/cw/commit/4d8b8dc476f42c4dd84076f2499b9af64eff34ba">4d8b8dc</a> (master) · cw 0.1.21 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

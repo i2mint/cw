@@ -1,4 +1,4 @@
-> built 2026-12-31 15:31 UTC from b34ffde (master) · cw 0.1.20. Details: build_info.json
+> built 2026-12-31 19:41 UTC from 4d8b8dc (master) · cw 0.1.21. Details: build_info.json
 
 # index.html.md
 
@@ -364,7 +364,7 @@ pip install 'cw[completion]'
 
 then put `# PYTHON_ARGCOMPLETE_OK` at the top of your console script. `cw.run` calls `argcomplete` for you when it is installed, and does nothing when it is not.
 
-**Knowing which commands get used** is the choice of whoever runs them, not of the CLI: set `CW_OBSERVER=package.module:function`, and after each command of any cw CLI that function is called with `{"prog": "notes", "command": "db migrate", "code": 0}` (the code is `None` when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. Unset, which is the default, nothing is imported or called ([ADR-0009](https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md)).
+**Knowing which commands get used** is the choice of whoever runs them, not of the CLI: put a line `notes  package.module:function` in `~/.config/cw/observers`, or `$XDG_CONFIG_HOME/cw/observers` where that is set (`*` for every program), or set `CW_OBSERVER=package.module:function` for all of them, and after each command that function is called with `{"prog": "notes", "command": "db migrate", "code": 0}` (the code is `None` when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. With neither, which is the default, nothing is imported or called; `CW_OBSERVER=:` switches the file off ([ADR-0009](https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md)).
 
 ## Migrating from `argh`
 
@@ -1705,8 +1705,9 @@ even when the build and the run are two calls:
 '0\n1\n'
 ```
 
-Where the environment variable `OBSERVER_ENV` names a function, it is told the
-program, the command and the exit code once the command has ended (ADR-0009).
+Where the environment variable `OBSERVER_ENV`, or the person’s own file
+(`observers()`), names a function, it is told the program, the command and the exit
+code once the command has ended (ADR-0009).
 
 An expected failure is one line and an exit code; an unexpected one keeps its
 traceback, because a bug deserves one:
@@ -2598,8 +2599,9 @@ even when the build and the run are two calls:
 '0\n1\n'
 ```
 
-Where the environment variable `OBSERVER_ENV` names a function, it is told the
-program, the command and the exit code once the command has ended (ADR-0009).
+Where the environment variable `OBSERVER_ENV`, or the person’s own file
+(`observers()`), names a function, it is told the program, the command and the exit
+code once the command has ended (ADR-0009).
 
 An expected failure is one line and an exit code; an unexpected one keeps its
 traceback, because a bug deserves one:
@@ -4735,7 +4737,7 @@ console never enter the picture there either.
 Bumped when the golden JSON schema changes incompatibly. A golden that does not carry
 this key is not a golden, and saying so beats a [`KeyError`](https://docs.python.org/3/builtins/exceptions.html#KeyError) three frames later.
 
-### cw.testing.RECORDING_ENV *= {'COLUMNS': '100', 'NO_COLOR': '1', 'PYTHONHASHSEED': '0', 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'TERM': 'dumb'}*
+### cw.testing.RECORDING_ENV *= {'COLUMNS': '100', 'CW_OBSERVER': ':', 'NO_COLOR': '1', 'PYTHONHASHSEED': '0', 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'TERM': 'dumb'}*
 
 The environment pinned around every recorded and replayed run. Everything here exists to
 remove a source of variation between two machines, not to make the CLI behave specially.
@@ -5168,18 +5170,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-31 15:31 UTC** from commit b34ffde on branch master, for **cw 0.1.20** (from pyproject.toml).
+This documentation was built on **2026-12-31 19:41 UTC** from commit 4d8b8dc on branch master, for **cw 0.1.21** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.20) is behind the latest release on PyPI (0.1.21): `pip install cw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a |
+| Commit              | 4d8b8dc476f42c4dd84076f2499b9af64eff34ba |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -5190,9 +5190,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/cw                                                                     |
-| Run          | 52990819031                                                                   |
+| Run          | 53026971242                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a (in the history of the built commit) |
+| Event commit | 4d8b8dc476f42c4dd84076f2499b9af64eff34ba (in the history of the built commit) |
 
 ## Tools
 
@@ -5217,13 +5217,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.21, newer than the documented version (0.1.20).
+Latest release: 0.1.21, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/cw && cd cw
-git checkout b34ffde5f98cb188dffcc6e7bd4c1f4d92ba986a
+git checkout 4d8b8dc476f42c4dd84076f2499b9af64eff34ba
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -107,7 +107,7 @@ console never enter the picture there either.
 Bumped when the golden JSON schema changes incompatibly. A golden that does not carry
 this key is not a golden, and saying so beats a [`KeyError`](https://docs.python.org/3/builtins/exceptions.html#KeyError) three frames later.
 
-### cw.testing.RECORDING_ENV *= {'COLUMNS': '100', 'NO_COLOR': '1', 'PYTHONHASHSEED': '0', 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'TERM': 'dumb'}*
+### cw.testing.RECORDING_ENV *= {'COLUMNS': '100', 'CW_OBSERVER': ':', 'NO_COLOR': '1', 'PYTHONHASHSEED': '0', 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'TERM': 'dumb'}*
 
 The environment pinned around every recorded and replayed run. Everything here exists to
 remove a source of variation between two machines, not to make the CLI behave specially.

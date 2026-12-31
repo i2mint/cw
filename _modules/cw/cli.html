@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=17aaaefc"></script>
+    <script src="../../_static/documentation_options.js?v=b3d22ae5"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.20" />
+  <meta name="docsearch:version" content="0.1.21" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -756,8 +756,10 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">stat</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">_thread</span><span class="w"> </span><span class="kn">import</span> <span class="n">RLock</span>  <span class="c1"># threading would cost every command its import</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">TextIO</span>
 
@@ -855,11 +857,21 @@ window.runMermaid = runMermaid;</script>
 <span class="n">QUIET_ENV</span> <span class="o">=</span> <span class="s2">"CW_QUIET"</span>
 
 <span class="c1">#: Names a function to tell which command ran, ``package.module:function`` (ADR-0009). It</span>
-<span class="c1">#: belongs to the person running the command, not to the CLI's author. Unset, nothing runs.</span>
+<span class="c1">#: belongs to the person running the command, not to the CLI's author. Unset, the file</span>
+<span class="c1">#: that :func:`observers` reads says it, program by program; set and empty, nothing runs.</span>
 <span class="n">OBSERVER_ENV</span> <span class="o">=</span> <span class="s2">"CW_OBSERVER"</span>
 
-<span class="c1">#: Whether an observer will be told of a command that is running here: one that this command</span>
-<span class="c1">#: calls through cw is a part of it, and is not told.</span>
+<span class="c1">#: What the variable holds while an observer runs. Not empty: Windows drops an empty one.</span>
+<span class="n">_NOBODY</span> <span class="o">=</span> <span class="s2">":"</span>
+
+<span class="c1">#: A file of observers is a few lines. A larger one is something else, and is not read.</span>
+<span class="n">_MAX_OBSERVERS</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">1024</span>
+
+<span class="c1">#: How many observers are running now, in all threads, and what the variable held before.</span>
+<span class="n">_TELLING</span><span class="p">,</span> <span class="n">_telling</span><span class="p">,</span> <span class="n">_named_before</span> <span class="o">=</span> <span class="n">RLock</span><span class="p">(),</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span>
+
+<span class="c1">#: Whether a cw command is running here, told of or not: one that it calls through cw is a</span>
+<span class="c1">#: part of it, and is not told.</span>
 <span class="n">_OBSERVED</span><span class="p">:</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span><span class="p">(</span>
     <span class="s2">"cw_observed"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span>
 <span class="p">)</span>
@@ -1545,8 +1557,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; out.getvalue()</span>
 <span class="sd">    '0\\n1\\n'</span>
 
-<span class="sd">    Where the environment variable :data:`OBSERVER_ENV` names a function, it is told the</span>
-<span class="sd">    program, the command and the exit code once the command has ended (ADR-0009).</span>
+<span class="sd">    Where the environment variable :data:`OBSERVER_ENV`, or the person's own file</span>
+<span class="sd">    (:func:`observers`), names a function, it is told the program, the command and the exit</span>
+<span class="sd">    code once the command has ended (ADR-0009).</span>
 
 <span class="sd">    An expected failure is one line and an exit code; an unexpected one keeps its</span>
 <span class="sd">    traceback, because a bug deserves one:</span>
@@ -1590,10 +1603,9 @@ window.runMermaid = runMermaid;</script>
     <span class="n">egress</span> <span class="o">=</span> <span class="n">egress</span> <span class="k">if</span> <span class="n">egress</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">convention</span><span class="o">.</span><span class="n">egress</span>
     <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_call_args</span><span class="p">(</span><span class="n">stash</span><span class="p">,</span> <span class="n">namespace</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">convention</span><span class="o">=</span><span class="n">convention</span><span class="p">)</span>
 
-    <span class="n">observer</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">_OBSERVED</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="k">else</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">OBSERVER_ENV</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">observer</span><span class="p">:</span>
-        <span class="c1"># read now: a command may change sys.argv, which argparse's default prog is made of</span>
-        <span class="n">program</span><span class="p">,</span> <span class="n">within</span> <span class="o">=</span> <span class="n">_program</span><span class="p">(</span><span class="n">parser</span><span class="p">),</span> <span class="n">_OBSERVED</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="c1"># read now: a command may change sys.argv, which argparse's default prog is made of</span>
+    <span class="n">program</span><span class="p">,</span> <span class="n">observer</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">_OBSERVED</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="k">else</span> <span class="n">_observer</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+    <span class="n">within</span> <span class="o">=</span> <span class="n">_OBSERVED</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">code</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># what an observer is told when an exception goes through</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">standalone</span><span class="p">:</span>
@@ -1611,11 +1623,61 @@ window.runMermaid = runMermaid;</script>
             <span class="n">code</span> <span class="o">=</span> <span class="n">_exit_code</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">code</span>
     <span class="k">finally</span><span class="p">:</span>
+        <span class="n">_OBSERVED</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">within</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">observer</span><span class="p">:</span>
-            <span class="n">_OBSERVED</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">within</span><span class="p">)</span>
             <span class="n">words</span> <span class="o">=</span> <span class="n">_command_words</span><span class="p">(</span><span class="n">parser</span><span class="p">,</span> <span class="n">stash</span><span class="p">)</span>
             <span class="n">_tell</span><span class="p">(</span><span class="n">observer</span><span class="p">,</span> <span class="n">program</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">streams</span><span class="o">=</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">err</span><span class="p">))</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">observers</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Who is told of which program's commands: ``{"notes": "package.module:function"}``,</span>
+<span class="sd">    read from ``cw/observers`` in the person's configuration folder (``$XDG_CONFIG_HOME``, or</span>
+<span class="sd">    ``~/.config``), or from *path*. One line per program, its name and the function; ``*``</span>
+<span class="sd">    stands for every program that has no line, and ``#`` starts a comment::</span>
+
+<span class="sd">        notes  package.module:function</span>
+
+<span class="sd">    A line whose second word names no function (``module:function``) is passed over. What</span>
+<span class="sd">    follows the function is ignored, so that a later cw can give it a meaning. Of two</span>
+<span class="sd">    lines for one program the last holds. A name with a space in it cannot be listed.</span>
+
+<span class="sd">    What is no small regular file that can be read says nothing, and is not waited for.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"XDG_CONFIG_HOME"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isabs</span><span class="p">(</span><span class="n">base</span><span class="p">):</span>  <span class="c1"># as its specification asks</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/.config"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isabs</span><span class="p">(</span><span class="n">base</span><span class="p">):</span>  <span class="c1"># no home: never the folder the command runs in</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="s2">"cw"</span><span class="p">,</span> <span class="s2">"observers"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">stat</span><span class="o">.</span><span class="n">S_ISREG</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">st_mode</span><span class="p">)</span> <span class="ow">or</span> <span class="n">found</span><span class="o">.</span><span class="n">st_size</span> <span class="o">&gt;</span> <span class="n">_MAX_OBSERVERS</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_MAX_OBSERVERS</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8-sig"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># whatever it is, the command runs</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span> <span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="s2">":"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_observer</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The program's name and the function to tell of its command; the environment variable</span>
+<span class="sd">    goes before the file. ``notes.cli``, run with ``-m``, is ``notes`` when it has no line.</span>
+<span class="sd">    Never raises: the command has not run yet."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">named</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">OBSERVER_ENV</span><span class="p">)</span>
+        <span class="n">listed</span> <span class="o">=</span> <span class="n">observers</span><span class="p">()</span> <span class="k">if</span> <span class="n">named</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">named</span> <span class="o">==</span> <span class="n">_NOBODY</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">named</span> <span class="ow">or</span> <span class="n">listed</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">program</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">_program</span><span class="p">(</span><span class="n">parser</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="n">program</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"."</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"*"</span><span class="p">):</span>
+            <span class="n">named</span> <span class="o">=</span> <span class="n">named</span> <span class="ow">or</span> <span class="n">listed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">program</span><span class="p">,</span> <span class="n">named</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_tell</span><span class="p">(</span><span class="n">observer</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">program</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">streams</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1633,16 +1695,35 @@ window.runMermaid = runMermaid;</script>
         <span class="n">module</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">observer</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span>
         <span class="n">tell</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">module</span><span class="p">),</span> <span class="n">name</span><span class="p">)</span>
         <span class="n">record</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"prog"</span><span class="p">:</span> <span class="n">program</span><span class="p">,</span> <span class="s2">"command"</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">words</span><span class="p">),</span> <span class="s2">"code"</span><span class="p">:</span> <span class="n">code</span><span class="p">}</span>
-        <span class="c1"># an observer that runs a cw command itself is not told of that one, or it never ends</span>
-        <span class="k">del</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">OBSERVER_ENV</span><span class="p">]</span>
-        <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">_nobody_is_told</span><span class="p">():</span>
             <span class="n">tell</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
-        <span class="k">finally</span><span class="p">:</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">OBSERVER_ENV</span><span class="p">]</span> <span class="o">=</span> <span class="n">observer</span>
     <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
         <span class="k">raise</span>
     <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
         <span class="k">pass</span>
+
+
+<span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_nobody_is_told</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""An observer that runs a cw command itself, here or in a child process, is not told of</span>
+<span class="sd">    that one, or it never ends. The environment belongs to all threads, so the first observer</span>
+<span class="sd">    to begin changes the variable and the last one to end puts it back."""</span>
+    <span class="k">global</span> <span class="n">_telling</span><span class="p">,</span> <span class="n">_named_before</span>
+    <span class="c1"># in this order a signal's handler that runs a command, at any point, changes nothing</span>
+    <span class="k">with</span> <span class="n">_TELLING</span><span class="p">:</span>
+        <span class="n">_telling</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">_telling</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">_named_before</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">OBSERVER_ENV</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">OBSERVER_ENV</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOBODY</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">_TELLING</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">_telling</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">_named_before</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">OBSERVER_ENV</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">_telling</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">OBSERVER_ENV</span><span class="p">]</span> <span class="o">=</span> <span class="n">_named_before</span>
+            <span class="n">_telling</span> <span class="o">-=</span> <span class="mi">1</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_command_words</span><span class="p">(</span>

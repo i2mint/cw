@@ -360,7 +360,7 @@ pip install 'cw[completion]'
 
 then put `# PYTHON_ARGCOMPLETE_OK` at the top of your console script. `cw.run` calls `argcomplete` for you when it is installed, and does nothing when it is not.
 
-**Knowing which commands get used** is the choice of whoever runs them, not of the CLI: set `CW_OBSERVER=package.module:function`, and after each command of any cw CLI that function is called with `{"prog": "notes", "command": "db migrate", "code": 0}` (the code is `None` when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. Unset, which is the default, nothing is imported or called ([ADR-0009](https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md)).
+**Knowing which commands get used** is the choice of whoever runs them, not of the CLI: put a line `notes  package.module:function` in `~/.config/cw/observers`, or `$XDG_CONFIG_HOME/cw/observers` where that is set (`*` for every program), or set `CW_OBSERVER=package.module:function` for all of them, and after each command that function is called with `{"prog": "notes", "command": "db migrate", "code": 0}` (the code is `None` when an exception went through). It is never handed an argument, a value or a result, and one that is missing or raises changes nothing. With neither, which is the default, nothing is imported or called; `CW_OBSERVER=:` switches the file off ([ADR-0009](https://github.com/i2mint/cw/blob/master/docs/adr/0009-an-observer-belongs-to-the-person.md)).
 
 ## Migrating from `argh`
 
