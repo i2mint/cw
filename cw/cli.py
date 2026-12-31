@@ -41,8 +41,10 @@ import dataclasses
 import functools
 import inspect
 import os
+import stat
 import sys
 import warnings
+from _thread import RLock  # threading would cost every command its import
 from collections.abc import Mapping
 from typing import Any, Callable, Optional, TextIO
 
@@ -137,11 +139,21 @@ SEAMS_ELSEWHERE = {
 QUIET_ENV = "CW_QUIET"
 
 #: Names a function to tell which command ran, ``package.module:function`` (ADR-0009). It
-#: belongs to the person running the command, not to the CLI's author. Unset, nothing runs.
+#: belongs to the person running the command, not to the CLI's author. Unset, the file
+#: that :func:`observers` reads says it, program by program; set and empty, nothing runs.
 OBSERVER_ENV = "CW_OBSERVER"
 
-#: Whether an observer will be told of a command that is running here: one that this command
-#: calls through cw is a part of it, and is not told.
+#: What the variable holds while an observer runs. Not empty: Windows drops an empty one.
+_NOBODY = ":"
+
+#: A file of observers is a few lines. A larger one is something else, and is not read.
+_MAX_OBSERVERS = 64 * 1024
+
+#: How many observers are running now, in all threads, and what the variable held before.
+_TELLING, _telling, _named_before = RLock(), 0, None
+
+#: Whether a cw command is running here, told of or not: one that it calls through cw is a
+#: part of it, and is not told.
 _OBSERVED: contextvars.ContextVar[bool] = contextvars.ContextVar(
     "cw_observed", default=False
 )
@@ -813,8 +825,9 @@ def run(
     >>> out.getvalue()
     '0\\n1\\n'
 
-    Where the environment variable :data:`OBSERVER_ENV` names a function, it is told the
-    program, the command and the exit code once the command has ended (ADR-0009).
+    Where the environment variable :data:`OBSERVER_ENV`, or the person's own file
+    (:func:`observers`), names a function, it is told the program, the command and the exit
+    code once the command has ended (ADR-0009).
 
     An expected failure is one line and an exit code; an unexpected one keeps its
     traceback, because a bug deserves one:
@@ -858,10 +871,9 @@ def run(
     egress = egress if egress is not None else convention.egress
     args, kwargs = _call_args(stash, namespace, config=config, convention=convention)
 
-    observer = None if _OBSERVED.get() else os.environ.get(OBSERVER_ENV)
-    if observer:
-        # read now: a command may change sys.argv, which argparse's default prog is made of
-        program, within = _program(parser), _OBSERVED.set(True)
+    # read now: a command may change sys.argv, which argparse's default prog is made of
+    program, observer = (None, None) if _OBSERVED.get() else _observer(parser)
+    within = _OBSERVED.set(True)
     code = None  # what an observer is told when an exception goes through
     try:
         if not standalone:
@@ -879,10 +891,60 @@ def run(
             code = _exit_code(exc, err)
         return code
     finally:
+        _OBSERVED.reset(within)
         if observer:
-            _OBSERVED.reset(within)
             words = _command_words(parser, stash)
             _tell(observer, program, words, code, streams=(out, err))
+
+
+def observers(path: Optional[str] = None) -> dict[str, str]:
+    """Who is told of which program's commands: ``{"notes": "package.module:function"}``,
+    read from ``cw/observers`` in the person's configuration folder (``$XDG_CONFIG_HOME``, or
+    ``~/.config``), or from *path*. One line per program, its name and the function; ``*``
+    stands for every program that has no line, and ``#`` starts a comment::
+
+        notes  package.module:function
+
+    A line whose second word names no function (``module:function``) is passed over. What
+    follows the function is ignored, so that a later cw can give it a meaning. Of two
+    lines for one program the last holds. A name with a space in it cannot be listed.
+
+    What is no small regular file that can be read says nothing, and is not waited for.
+    """
+    if path is None:
+        base = os.environ.get("XDG_CONFIG_HOME", "")
+        if not os.path.isabs(base):  # as its specification asks
+            base = os.path.expanduser("~/.config")
+        if not os.path.isabs(base):  # no home: never the folder the command runs in
+            return {}
+        path = os.path.join(base, "cw", "observers")
+    try:
+        found = os.stat(path)
+        if not stat.S_ISREG(found.st_mode) or found.st_size > _MAX_OBSERVERS:
+            return {}
+        with open(path, "rb") as file:
+            text = file.read(_MAX_OBSERVERS).decode("utf-8-sig")
+    except Exception:  # whatever it is, the command runs
+        return {}
+    lines = [line.partition("#")[0].split() for line in text.splitlines()]
+    return {line[0]: line[1] for line in lines if len(line) >= 2 and ":" in line[1]}
+
+
+def _observer(parser: argparse.ArgumentParser) -> tuple[Optional[str], Optional[str]]:
+    """The program's name and the function to tell of its command; the environment variable
+    goes before the file. ``notes.cli``, run with ``-m``, is ``notes`` when it has no line.
+    Never raises: the command has not run yet."""
+    try:
+        named = os.environ.get(OBSERVER_ENV)
+        listed = observers() if named is None else {}
+        if named == _NOBODY or not (named or listed):
+            return None, None
+        program = str(_program(parser))
+        for name in (program, program.partition(".")[0], "*"):
+            named = named or listed.get(name)
+        return program, named
+    except Exception:
+        return None, None
 
 
 def _tell(observer: str, program: str, words, code: Optional[int], *, streams) -> None:
@@ -900,16 +962,35 @@ def _tell(observer: str, program: str, words, code: Optional[int], *, streams) -
         module, _, name = observer.partition(":")
         tell = getattr(importlib.import_module(module), name)
         record = {"prog": program, "command": " ".join(words), "code": code}
-        # an observer that runs a cw command itself is not told of that one, or it never ends
-        del os.environ[OBSERVER_ENV]
-        try:
+        with _nobody_is_told():
             tell(record)
-        finally:
-            os.environ[OBSERVER_ENV] = observer
     except KeyboardInterrupt:
         raise
     except BaseException:
         pass
+
+
+@contextlib.contextmanager
+def _nobody_is_told():
+    """An observer that runs a cw command itself, here or in a child process, is not told of
+    that one, or it never ends. The environment belongs to all threads, so the first observer
+    to begin changes the variable and the last one to end puts it back."""
+    global _telling, _named_before
+    # in this order a signal's handler that runs a command, at any point, changes nothing
+    with _TELLING:
+        _telling += 1
+        if _telling == 1:
+            _named_before = os.environ.get(OBSERVER_ENV)
+            os.environ[OBSERVER_ENV] = _NOBODY
+    try:
+        yield
+    finally:
+        with _TELLING:
+            if _telling == 1 and _named_before is None:
+                os.environ.pop(OBSERVER_ENV, None)
+            elif _telling == 1:
+                os.environ[OBSERVER_ENV] = _named_before
+            _telling -= 1
 
 
 def _command_words(

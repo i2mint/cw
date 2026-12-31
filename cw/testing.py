@@ -126,6 +126,7 @@ RECORDING_ENV = {
     "PYTHONHASHSEED": "0",
     "TERM": "dumb",
     "NO_COLOR": "1",
+    "CW_OBSERVER": ":",  # nobody: not the developer's own observer
 }
 
 #: Environment variables actively *removed* before a recorded run: they make argcomplete or

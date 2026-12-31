@@ -49,9 +49,9 @@ that import costs stdlib only.
 
 ## Docs
 
-- `docs/adr/0001`-`0008`: the v1 seam table, ingress stash, merge ladder, grammar
+- `docs/adr/0001`-`0009`: the v1 seam table, ingress stash, merge ladder, grammar
   errata, release/rollback policy, v1 cut list, what adversarial review changed,
-  no-fourth-channel-for-group-kwargs.
+  no-fourth-channel-for-group-kwargs, the observer the person names.
 
 ## Dependents
 
