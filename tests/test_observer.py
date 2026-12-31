@@ -5,13 +5,15 @@ import argparse
 import asyncio
 import io
 import os
+import pathlib
 import subprocess
 import sys
+import threading
 
 import pytest
 
 import cw
-from cw.cli import OBSERVER_ENV, observers
+from cw.cli import OBSERVER_ENV, _nobody_is_told, observers
 
 TOLD = []
 
@@ -311,7 +313,7 @@ def test_a_star_is_every_program_without_a_line(told, listed):
 
 
 def test_a_module_of_the_program_is_the_program(told, listed):
-    listed(f"notes {__name__}:note\n")
+    listed(f"notes.other {__name__}:fail\nnotes {__name__}:note\n")
     run(["share", "x"], prog="notes.cli")
     assert told == [("notes.cli", "share", 0)]
 
@@ -326,7 +328,8 @@ def test_the_variable_goes_before_the_file(told, listed, monkeypatch, value, tel
 
 @pytest.mark.parametrize(
     "text",
-    ["", "notes", "notes = a b", b"\xff\xfe\x00notes", "notes no.such:thing", "\x00"],
+    ["", "notes", "notes = a b", b"\xff\xfe\x00notes", "notes no.such:thing", "\x00"]
+    + [f"notes {__name__}:note\n" + "#" * 70_000],
 )
 def test_a_file_that_says_nothing_useful_changes_nothing(told, listed, text):
     listed(text)
@@ -355,3 +358,112 @@ def test_a_listed_program_inside_one_that_is_not_listed_is_a_part_of_it(told, li
     assert told == []
     run(["share", "x"])
     assert told == [("notes", "share", 0)]
+
+
+def test_the_longer_name_the_last_line_and_words_for_a_later_cw(told, listed):
+    listed(
+        f"\ufeffnotes.cli {__name__}:fail\nnotes.cli {__name__}:note later=1\n"
+        f"notes {__name__}:fail\n"
+    )
+    run(["share", "x"], prog="notes.cli")
+    assert told == [("notes.cli", "share", 0)]
+
+
+def program(tmp_path, *, home=None, **more):
+    """Run a small cw program that prints what it reads; its folder is the current one."""
+    (tmp_path / "app.py").write_text(
+        "import sys, cw\n"
+        "def cat(): return sys.stdin.read()\n"
+        "def note(record): print('TOLD', record['prog'])\n"
+        "if __name__ == '__main__': cw.dispatch([cat], prog='notes')\n"
+    )
+    env = {k: v for k, v in os.environ.items() if k not in ("CW_OBSERVER", "HOME")}
+    env = {k: v for k, v in env.items() if k not in ("XDG_CONFIG_HOME", "USERPROFILE")}
+    env |= {"HOME": str(home), "USERPROFILE": str(home)} if home else {}
+    return subprocess.run(
+        [sys.executable, "app.py", "cat"],
+        input="hello", capture_output=True, text=True, timeout=20, cwd=tmp_path, env=env | more,
+    )  # fmt: skip
+
+
+def a_file(folder, text="notes app:note\n"):
+    (folder / "cw").mkdir(parents=True)
+    (folder / "cw" / "observers").write_text(text)
+
+
+def test_the_file_is_in_the_home_folder(tmp_path):
+    a_file(tmp_path / "home" / ".config")
+    done = program(tmp_path, home=tmp_path / "home")
+    assert done.stdout.split() == ["hello", "TOLD", "notes"], done.stderr
+
+
+def test_a_relative_folder_is_not_one_of_the_persons(tmp_path):
+    a_file(tmp_path / "conf")
+    done = program(tmp_path, home=tmp_path / "home", XDG_CONFIG_HOME="conf")
+    assert done.stdout.split() == ["hello"], done.stderr
+
+
+def test_without_a_home_the_current_folder_is_not_read(tmp_path, monkeypatch):
+    a_file(tmp_path / "~" / ".config")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    monkeypatch.setattr(os.path, "expanduser", lambda path: path)
+    assert observers() == {}
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX files")
+@pytest.mark.parametrize("what", ["pipe", "/dev/stdin", "/dev/zero", "itself"])
+def test_a_strange_file_neither_stops_nor_starves_the_command(tmp_path, what):
+    folder = tmp_path / "home" / ".config" / "cw"
+    folder.mkdir(parents=True)
+    if what == "pipe":
+        os.mkfifo(folder / "observers")
+    else:
+        os.symlink(what if what != "itself" else "observers", folder / "observers")
+    done = program(tmp_path, home=tmp_path / "home")
+    assert (done.returncode, done.stdout.split()) == (0, ["hello"]), done.stderr
+
+
+def test_a_program_name_that_is_no_text_stops_nothing(told, listed, monkeypatch):
+    with monkeypatch.context() as named:
+        named.setenv(OBSERVER_ENV, f"{__name__}:note")
+        run(["share", "x"], prog=pathlib.PurePosixPath("notes"))
+    listed(f"* {__name__}:note\n")
+    run(["share", "x"], prog=pathlib.PurePosixPath("notes"))
+    assert told == [("notes", "share", 0)] * 2
+    monkeypatch.setattr(sys, "argv", [])
+    assert run(["share", "x"]) == 0
+
+
+@pytest.mark.parametrize("before", [None, "", f"{__name__}:meet"])
+def test_two_that_end_at_once_leave_the_variable_as_it_was(told, monkeypatch, before):
+    if before is None:
+        monkeypatch.delenv(OBSERVER_ENV)
+    else:
+        monkeypatch.setenv(OBSERVER_ENV, before)
+    first, second = threading.Event(), threading.Event()
+
+    def tell(mine, other):
+        with _nobody_is_told():
+            mine.set()
+            assert other.wait(5)
+            assert os.environ[OBSERVER_ENV] == ":"
+
+    threads = [
+        threading.Thread(target=tell, args=pair)
+        for pair in ((first, second), (second, first))
+    ]
+    [t.start() for t in threads], [t.join() for t in threads]
+    assert os.environ.get(OBSERVER_ENV) == before
+
+
+def test_what_an_observer_starts_is_told_to_nobody(tmp_path):
+    a_file(tmp_path / "home" / ".config", "* app:note\n")
+    observer = "import subprocess, sys\ndef start(record):\n"
+    observer += (
+        "    print(subprocess.run([sys.executable, 'app.py', 'cat'], input='child',"
+    )
+    observer += " capture_output=True, text=True).stdout)\n"
+    (tmp_path / "again.py").write_text(observer)
+    done = program(tmp_path, home=tmp_path / "home", CW_OBSERVER="again:start")
+    assert done.stdout.split() == ["hello", "child"], done.stderr
