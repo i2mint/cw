@@ -11,7 +11,7 @@ import sys
 import pytest
 
 import cw
-from cw.cli import OBSERVER_ENV
+from cw.cli import OBSERVER_ENV, observers
 
 TOLD = []
 
@@ -39,8 +39,9 @@ def again(record):
 
 
 @pytest.fixture(autouse=True)
-def told(monkeypatch):
+def told(monkeypatch, tmp_path):
     TOLD.clear()
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setenv(OBSERVER_ENV, f"{__name__}:note")
     return TOLD
 
@@ -274,3 +275,83 @@ def test_a_program_without_a_prog_gives_no_path(tmp_path, as_module):
     )
     name = "diary" if as_module else "app"
     assert done.stdout.splitlines() == ["x", f"[('{name}', 'share', 0)]"], done.stderr
+
+
+# ------------------------------------------------------- the person's own file
+
+
+@pytest.fixture
+def listed(monkeypatch, tmp_path):
+    """Write the file; the environment variable is not set."""
+    monkeypatch.delenv(OBSERVER_ENV)
+
+    def write(text):
+        folder = tmp_path / "config" / "cw"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "observers").write_bytes(
+            text if isinstance(text, bytes) else text.encode()
+        )
+
+    return write
+
+
+def test_the_file_says_which_programs_are_told_of(told, listed):
+    listed(f"# mine\n\nnotes  {__name__}:note   # every command\n")
+    run(["share", "x"])
+    run(["share", "x"], prog="desk")
+    assert told == [("notes", "share", 0)]
+    assert OBSERVER_ENV not in os.environ
+
+
+def test_a_star_is_every_program_without_a_line(told, listed):
+    listed(f"notes {__name__}:fail\n* {__name__}:note\n")
+    run(["share", "x"])
+    run(["share", "x"], prog="desk")
+    assert told == [("desk", "share", 0)]
+
+
+def test_a_module_of_the_program_is_the_program(told, listed):
+    listed(f"notes {__name__}:note\n")
+    run(["share", "x"], prog="notes.cli")
+    assert told == [("notes.cli", "share", 0)]
+
+
+@pytest.mark.parametrize("value, tells", [("", []), (f"{__name__}:note", ["desk"])])
+def test_the_variable_goes_before_the_file(told, listed, monkeypatch, value, tells):
+    listed(f"* {__name__}:fail\n")
+    monkeypatch.setenv(OBSERVER_ENV, value)
+    assert run(["share", "x"], prog="desk") == 0
+    assert [program for program, *_ in told] == tells
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["", "notes", "notes = a b", b"\xff\xfe\x00notes", "notes no.such:thing", "\x00"],
+)
+def test_a_file_that_says_nothing_useful_changes_nothing(told, listed, text):
+    listed(text)
+    assert run(["share", "x"]) == 0
+    assert told == []
+
+
+def test_no_file_and_a_folder_in_its_place_are_nobody(tmp_path):
+    assert observers(str(tmp_path / "none")) == observers(str(tmp_path)) == {}
+
+
+def test_an_observer_from_the_file_does_not_call_itself(told, listed):
+    listed(f"* {__name__}:again\n")
+    run(["share", "x"])
+    assert told == [("notes", "share", 0)]
+    assert OBSERVER_ENV not in os.environ
+
+
+def test_a_listed_program_inside_one_that_is_not_listed_is_a_part_of_it(told, listed):
+    listed(f"notes {__name__}:note\n")
+
+    def outer():
+        run(["share", "x"])
+
+    run(["outer"], {"outer": outer, "share": share}, prog="desk")
+    assert told == []
+    run(["share", "x"])
+    assert told == [("notes", "share", 0)]
