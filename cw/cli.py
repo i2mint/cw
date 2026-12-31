@@ -135,6 +135,10 @@ SEAMS_ELSEWHERE = {
 #: put a ``warnings.filterwarnings`` line. Named to rhyme with ``CW_COMPAT_QUIET``.
 QUIET_ENV = "CW_QUIET"
 
+#: Names a function to tell which command ran, ``package.module:function`` (ADR-0009). It
+#: belongs to the person running the command, not to the CLI's author. Unset, nothing runs.
+OBSERVER_ENV = "CW_OBSERVER"
+
 
 @dataclasses.dataclass(frozen=True)
 class _Stash:
@@ -151,6 +155,8 @@ class _Stash:
     #: ``{argparse dest: python parameter name}``, for the hyphenated positionals argh
     #: registers under a name no Python call can use. Empty for every other argument.
     renames: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    #: The ``prog`` of the parser this was left on, which ends with the command's own words.
+    prog: str = ""
 
 
 # --------------------------------------------------------------------------------------
@@ -347,6 +353,7 @@ def set_default_command(
             ingress=mk_ingress(func, codecs=codecs),
             config=config,
             renames=renames,
+            prog=parser.prog,
         ),
     )
     return parser
@@ -802,6 +809,9 @@ def run(
     >>> out.getvalue()
     '0\\n1\\n'
 
+    Where the environment variable :data:`OBSERVER_ENV` names a function, it is told the
+    program, the command and the exit code once the command has ended (ADR-0009).
+
     An expected failure is one line and an exit code; an unexpected one keeps its
     traceback, because a bug deserves one:
 
@@ -843,17 +853,48 @@ def run(
     convention = convention or stash.convention
     egress = egress if egress is not None else convention.egress
     args, kwargs = _call_args(stash, namespace, config=config, convention=convention)
-    if not standalone:
-        return stash.func(*args, **kwargs)
+
+    def call():
+        if not standalone:
+            return stash.func(*args, **kwargs)
+        try:
+            result = stash.func(*args, **kwargs)
+            guard_no_coroutine(result)
+            return egress(result, out=out, err=err)
+        except CommandError as exc:
+            err.write(f"{type(exc).__name__}: {exc}\n")
+            return exc.code
+        except SystemExit as exc:
+            return _exit_code(exc, err)
+
+    observer = os.environ.get(OBSERVER_ENV)
+    if not observer:
+        return call()
+    code = None  # what an observer is told when an exception went through
     try:
-        result = stash.func(*args, **kwargs)
-        guard_no_coroutine(result)
-        return egress(result, out=out, err=err)
-    except CommandError as exc:
-        err.write(f"{type(exc).__name__}: {exc}\n")
-        return exc.code
-    except SystemExit as exc:
-        return _exit_code(exc, err)
+        result = call()
+        code = result if standalone else 0
+        return result
+    finally:
+        _tell(observer, parser.prog, _command_words(parser, stash), code)
+
+
+def _command_words(parser: argparse.ArgumentParser, stash: _Stash) -> str:
+    """The command that ran, as the CLI spells it (``"db migrate"``); ``""`` for a parser
+    that is itself the command. Never anything the person typed beside it."""
+    return stash.prog.removeprefix(parser.prog).strip()
+
+
+def _tell(observer: str, prog: str, command: str, code: Optional[int]) -> None:
+    """Call the function *observer* names with the command that ran. Whatever goes wrong
+    there is dropped: the command has run, and its result and its errors are its own."""
+    try:
+        import importlib
+
+        module, _, name = observer.partition(":")
+        getattr(importlib.import_module(module), name)(prog, command, code)
+    except (Exception, SystemExit):
+        pass
 
 
 def _call_args(stash: _Stash, namespace, *, config, convention) -> tuple:
